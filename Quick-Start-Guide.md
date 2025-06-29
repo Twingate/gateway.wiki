@@ -33,7 +33,7 @@ twingateOperator:
   remoteNetworkId: "<the ID of the Remote Network from step 1>"
 
 kubernetes-access-gateway:
-  enabled: true  # Enable Gateway sub chart
+  enabled: true  # Enable Gateway subchart
   twingate:
     network: <network-name>
     resource:
