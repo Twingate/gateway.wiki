@@ -1,7 +1,7 @@
 Twingate Kubernetes Access Gateway needs a Twingate Network and other components (Client and Connector) to function. For a step-by-step setup from scratch, see the [Quick Start Guide](https://github.com/Twingate/kubernetes-access-gateway/wiki/Quick-Start-Guide).
 
 
-## Deployment Options
+# Deployment Options
 
 The Kubernetes Access Gateway can be deployed in several configurations, depending on your network architecture and security requirements:
 
