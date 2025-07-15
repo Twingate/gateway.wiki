@@ -28,4 +28,4 @@ After a user is given access to a Kubernetes Cluster Resource, they will need to
 # Session Recording
 Logs are automatically exported to `stdout` and can be streamed elsewhere. To note, the logs are not uploaded to Twingate and accessible solely on your infrastructure.
 
-The logs are in Asciinema format and can be replayed via a standalone Twingate Asciinema web player (https://www.twingate.com/sessionplayer). You can either copy and paste the log or upload a file to replay the session.
+The logs are recorded in [Asciicast v2 format](https://docs.asciinema.org/manual/asciicast/v2/) and can be replayed via a standalone Twingate Asciicast web player at https://www.twingate.com/sessionplayer. You can either copy and paste the log or upload a file to replay the session.
