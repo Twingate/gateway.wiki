@@ -67,7 +67,9 @@ NAME                                      ID                         DISPLAY NAM
 twop-kubernetes-access-gateway-resource   UmVzb3VyY2U6Mjk2OTI1Mw==   My Kubernetes Cluster   kubernetes.default.svc.cluster.local   my-k8s-cluster.int   67s
 ```
 
-- After a few moments, a resource should be created and visible in Twingate Admin Console. Assign your user or group to the resource.
+- After a few moments, a Resource should be created and visible in Twingate Admin Console. Assign your user or group to the Resource.
+
+- When a user connects to the Resource, Twingate forwards their authenticated identity to the Kubernetes cluster. As a result, you will need to configure Kubernetes RBAC using [`ClusterRoleBindings` or `RoleBindings`](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) to authorize user actions based on this identity.
 
 ## Step 3: Install a connector
 
