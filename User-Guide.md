@@ -15,7 +15,7 @@ To install Vector using Helm, first add the Vector repository and update your lo
 Prior to configuring Vector, ensure the following prerequisites are met:
 
 1. Create a Google Cloud Storage bucket for log storage.
-2. Establish a Service Account in Google Cloud Platform with appropriate bucket write permissions.
+2. Establish a Service Account in Google Cloud Platform with appropriate bucket write permissions. We'll be using this user with Workload Identity to authenticate the Vector pods.
 3. Apply the `vector.dev/twingate-gateway=true` label to the target gateway pods by applying the gateway's `podLabels` setting in its values.yaml (see [podLabels](https://github.com/Twingate/kubernetes-access-gateway/blob/master/deploy/gateway/values.yaml#L46C1-L46C10))
 
 ### Vector Installation and Configuration
