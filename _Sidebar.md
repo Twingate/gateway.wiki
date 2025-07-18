@@ -2,4 +2,5 @@
 - [[Quick Start Guide]]
 - [[Installation]]
 - [[Known Issues and Limitations]]
+- [[User Guide]]
 - [[Developers]]
