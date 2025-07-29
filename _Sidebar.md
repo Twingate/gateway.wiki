@@ -1,6 +1,7 @@
 - [[Home]]
 - [[Quick Start Guide]]
 - [[Installation]]
+- [[Troubleshooting]]
 - [[Known Issues and Limitations]]
 - [[User Guide]]
 - [[Developers]]
