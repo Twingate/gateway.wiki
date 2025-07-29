@@ -86,7 +86,7 @@ customConfig:
         parsed_ts = parse_timestamp!(.ts, "%Y-%m-%dT%H:%M:%S%.3fZ")
         . = {
           "filename_ts_part": format_timestamp!(parsed_ts, "%Y%m%d%H%M%S"),
-          "user_id": replace!(.user.username, r'@|\.|', "_"),
+          "user_id": replace!(.user.username, r'@|\.', "_"),
           "conn_id": .conn_id,
           "message": .asciicast,
           "asciicast_sequence_num": .asciicast_sequence_num
