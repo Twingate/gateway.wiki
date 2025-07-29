@@ -147,4 +147,7 @@ $ kubectl get service -w gateway-kubernetes-access-gateway -o jsonpath='{.status
 
 Use this address as the Gateway Address when creating the resource in the Admin Console.
 
+> [!TIP]
+> When you install the Gateway using Twingate Operator, the Gateway Address is automatically set to the LoadBalancer's IP or hostname, eliminating the need for manual configuration.
+
 <img width="500" alt="resource-with-loadbalancer" src="https://github.com/user-attachments/assets/2cc43d40-a089-4891-8b75-fa476b4877d1" />
