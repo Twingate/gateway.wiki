@@ -98,7 +98,7 @@ customConfig:
       inputs:
         - session_logging
       bucket: YOU_GCS_BUCKET_NAME
-      key_prefix: sessionrecordings/{{ .user_id }}_{{ .filename_ts_part }}_{{ .asciicast_sequence_num }}
+      key_prefix: sessionrecordings/{{"{{"}} .user_id {{"}}"}}_{{"{{"}} .filename_ts_part {{"}}"}}_{{"{{"}} .asciicast_sequence_num {{"}}"}}
       filename_extension: cast
       filename_append_uuid: false
       compression: none
