@@ -5,3 +5,4 @@
 - [[Known Issues and Limitations]]
 - [[User Guide]]
 - [[Developers]]
+- [[Metrics Monitoring]]
