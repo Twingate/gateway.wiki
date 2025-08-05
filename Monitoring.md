@@ -1,5 +1,5 @@
-Twingate Kubernetes Access Gateway exports a comprehensive suite of Prometheus metrics and `PrometheusRule` alerts. You
-can scrape these metrics with Prometheus (via the Prometheus Operator) and visualize them in Grafana to monitor Gateway
+Twingate Kubernetes Access Gateway exposes a suite of Prometheus metrics. You
+can scrape these metrics with Prometheus (via the Prometheus Operator) and visualize them in Grafana to monitor the Gateway
 performance, usage patterns and session recording.
 
 ## Configuration
@@ -7,7 +7,7 @@ performance, usage patterns and session recording.
 ### Prerequisites
 
 - [Prometheus Operator](https://prometheus-operator.dev/docs/getting-started/installation/) installed
-- [Grafana](https://github.com/grafana/helm-charts/blob/main/charts/grafana/README.md) installed
+- Grafana installed
 
 ### Enabling Metrics Scraping
 
@@ -44,7 +44,8 @@ metrics:
 
 ### Enabling Grafana Dashboard
 
-![Grafana Dashboard](https://github.com/user-attachments/assets/808bd35e-bc74-498e-8fa4-30c7ccd2323c)
+![Grafana Dashboard](https://github.com/user-attachments/assets/b73ff4be-a415-44f3-8ade-906b933622fa)
+
 
 To enable Grafana dashboard, add the following configuration to your `values.yaml` file:
 
