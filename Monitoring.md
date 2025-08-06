@@ -81,8 +81,10 @@ metrics:
       grafana_dashboard: "1"
 ```
 
-> [!TIP] Tip: Grafana on different namespace
-> If your Grafana and Gateway are deployed on different namespaces, make sure Grafana can search the dashboard across namespaces. 
+This will create a `ConfigMap` discoverable by Grafana.
+
+> [!TIP]
+If your Grafana and Gateway are deployed in different namespaces, ensure that Grafana can search for dashboards across namespaces. 
 > 
 > For example, if you deployed Grafana using [Helm](https://github.com/grafana/helm-charts), update `sidecar.dashboards.searchNamespace` in the value file to include the namespace where the Gateway is deployed.
 
@@ -155,7 +157,7 @@ requests are labelled into three types: HTTP, Websocket, and SPDY.
 
 ### Go Runtime & Process Metrics
 
-We also expose standard Go runtime (prefixed `go_...`) and process (prefixed `process_...`) metrics. These depend on the
+The Gateway exports standard Go runtime (prefixed `go_...`) and process (prefixed `process_...`) metrics. These depend on the
 platform and are not enumerated here.
 
 
