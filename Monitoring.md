@@ -37,6 +37,9 @@ metrics:
       release: prometheus
 ```
 
+You can verify the health of the Gateway scrape targets on the Prometheus status page:
+
+![Prometheus status](https://github.com/user-attachments/assets/1b3f81a6-feac-461e-827e-977e1139c33b)
 
 ### Enabling PrometheusRule Alerts
 
@@ -69,7 +72,6 @@ metrics:
 ### Enabling Grafana Dashboard
 
 ![Grafana Dashboard](https://github.com/user-attachments/assets/b73ff4be-a415-44f3-8ade-906b933622fa)
-
 
 To enable Grafana dashboard, add the following configuration to your `values.yaml` file:
 
