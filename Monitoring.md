@@ -66,7 +66,7 @@ metrics:
 ```
 
 > [!NOTE]
-> The Gateway includes pre-configured alert rules. See the [values.yaml](https://github.com/Twingate/kubernetes-access-gateway/blob/5679720aaf096c8a2ee5e86f058b998f04528fcc/deploy/gateway/values.yaml#L172-L206) file for available alerts and customize them as needed.
+> Example alert rules are provided as comments in the [values.yaml](https://github.com/Twingate/kubernetes-access-gateway/blob/b5b09997bf48581b72775539d7a84a3224054351/deploy/gateway/values.yaml#L172-L210). Uncomment and customize them as needed for your environment.
 
 
 ### Enabling Grafana Dashboard
