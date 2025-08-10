@@ -1,4 +1,4 @@
-Twingate Kubernetes Access Gateway exposes a suite of Prometheus metrics. You can scrape these metrics with Prometheus and visualize them in Grafana to monitor the Gateway performance, usage patterns and session recording.
+Twingate Kubernetes Access Gateway exposes a suite of Prometheus metrics. You can scrape these metrics with Prometheus and visualize them in Grafana to monitor the Gateway performance and usage patterns.
 
 ## Configuration
 
