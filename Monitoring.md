@@ -65,7 +65,7 @@ metrics:
           description: Twingate Gateway HTTP {{ $labels.code }} error rate is above 0.8 requests/sec over last 2 minutes for method={{ $labels.method }}, type={{ $labels.type }}.
 ```
 
-> [!NOTE]
+> [!TIP]
 > Example alert rules are provided as comments in the [values.yaml](https://github.com/Twingate/kubernetes-access-gateway/blob/b5b09997bf48581b72775539d7a84a3224054351/deploy/gateway/values.yaml#L172-L210). Uncomment and customize them as needed for your environment.
 
 
