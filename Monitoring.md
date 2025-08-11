@@ -150,13 +150,6 @@ requests are labelled into three types: HTTP, Websocket, and SPDY.
  | `twingate_gateway_recorded_session_duration_seconds` | Histogram | Duration of WebSocket session in seconds |
 
 
-### Build Information
-
- | Name                          | Type  | Description                                                       |
- | ----------------------------- | ----- | ----------------------------------------------------------------- |
- | `twingate_gateway_build_info` | Gauge | Constant value 1, labeled by version, goversion, goos, and goarch |
-
-
 ### Go Runtime & Process Metrics
 
 The Gateway exports standard Go runtime (prefixed `go_...`) and process (prefixed `process_...`) metrics. These depend on the
