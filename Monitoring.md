@@ -71,7 +71,8 @@ metrics:
 
 ### Enabling Grafana Dashboard
 
-![Grafana Dashboard](https://github.com/user-attachments/assets/b73ff4be-a415-44f3-8ade-906b933622fa)
+<img alt="Grafana Dashboard" src="https://github.com/user-attachments/assets/fc8f743e-678f-4884-b49f-43bed380deed" />
+
 
 To enable Grafana dashboard, add the following configuration to your `values.yaml` file:
 
