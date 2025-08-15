@@ -1,6 +1,3 @@
-
-# Session Recordings
-
 ## Use Vector to Sync Recordings to GCS
 
 ### Overview of Vector
