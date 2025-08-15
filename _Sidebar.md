@@ -3,6 +3,6 @@
 - [[Installation]]
 - [[Troubleshooting]]
 - [[Known Issues and Limitations]]
-- [[User Guide]]
+- [[Session Recordings]]
 - [[Developers]]
 - [[Monitoring]]
