@@ -30,11 +30,3 @@ reset by peer - error from a previous attempt: read tcp 100.96.0.2:51458->100.10
   + In the default setup using `ClusterIP`, the Gateway is only accessible to a Connector deployed inside the cluster. If you have a Connector (in the same Remote Network) deployed outside the Kubernetes cluster, you need to use a `LoadBalancer` or `NodePort` service to expose the Gateway to the Connector.
 - The resource's Gateway address is entered inaccurately and hence not resolvable by the Connector.
 
-
-# TLS cert doesn't include the resource's alias
-
-TBD
-
-# TLS cert doesn't updated correctly
-
-TBD
