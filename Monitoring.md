@@ -39,7 +39,7 @@ metrics:
 
 You can verify the health of the Gateway scrape targets on the Prometheus status page:
 
-![Prometheus status](https://github.com/user-attachments/assets/1b3f81a6-feac-461e-827e-977e1139c33b)
+![Prometheus status](https://github.com/user-attachments/assets/acf97ef7-ee4f-47e9-91d7-26b98f6969f6)
 
 ### Enabling PrometheusRule Alerts
 
