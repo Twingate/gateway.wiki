@@ -32,9 +32,9 @@ reset by peer - error from a previous attempt: read tcp 100.96.0.2:51458->100.10
 
 # Client configuration
 
-## .kube directory doesn't exist
+## `~/.kube` directory doesn't exist
 
-If .kube isn't present on the machine, the Twingate Client configuration sync will not work. 
+If `~/.kube` isn't present on the machine, the Twingate Client configuration sync will not work. 
 
-To resolve, create the .kube directory. After this, the configuration sync should succeed.
+To resolve, create the `~/.kube` directory. After this, the configuration sync should succeed.
 
