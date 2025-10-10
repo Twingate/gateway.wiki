@@ -1,37 +1,55 @@
 ## Installation
 
-- Install [`asdf`](https://github.com/asdf-vm/asdf) and [`asdf-golang`](https://github.com/asdf-community/asdf-golang). Then run `asdf install` to install the required versions in `.tool-versions`.
-- Install [Docker](https://docs.docker.com/get-started/get-docker/) to run KinD
-- Install [KinD](https://kind.sigs.k8s.io/docs/user/quick-start#installation) to setup a local Kubernetes cluster
+- Install [`asdf`](https://github.com/asdf-vm/asdf) and [`asdf-golang`](https://github.com/asdf-community/asdf-golang). Then run `asdf install` to install the versions specified in `.tool-versions`.
+- Install [Docker](https://docs.docker.com/get-started/get-docker/) to run the KinD cluster
+- Install [KinD](https://kind.sigs.k8s.io/docs/user/quick-start#installation) to set up a local Kubernetes cluster
 - Install [kubectl](https://kubernetes.io/docs/tasks/tools/#kubectl) to interact with the cluster
-- Install [helm-unittest](https://github.com/helm-unittest/helm-unittest) plugin for unit-testing Helm chart
+- Install [helm-unittest](https://github.com/helm-unittest/helm-unittest) plugin for unit-testing the Helm chart
   ```
   helm plugin install https://github.com/helm-unittest/helm-unittest.git
   ```
+- Install [Caddy](https://caddyserver.com/docs/install) to run a local reverse proxy for the fake Controller in local development and testing
+  - Before running Caddy, add the following line to the `/etc/hosts` file:
+    ```
+    127.0.0.1 acme.test
+    ```
+
+## Running locally
+
+`tools/local/main.go` script runs fake implementations of Twingate components (Client and Controller) to simulate a full end-to-end flow locally from user tools (like `kubectl`) to the protected resources (a KinD cluster) via a Gateway. The script will also set up the KinD cluster (if it doesn't already exist) with a relevant service account and RBAC rule for the local user.
+
+To run the local setup, from the project's root directory:
+- Run `sudo caddy run` to start the Caddy reverse proxy using the configuration in `Caddyfile`. Make sure to update the `/etc/hosts` file.
+- Run `go run ./tools/local/main.go`
+- Run the command `go run main.go start ...` shown in the output to start the Gateway
+  - To run the Gateway in GoLand,
+    - Create a Go Build configuration
+    - Set program arguments to `start ...` shown in the output. Alternatively, set environment variables instead of command flags.
+- Run `kubectl --kubeconfig kubeconfig-local auth whoami` to verify the setup is working.
+
 
 ## Testing
 
 ### Integration testing
 
-- Integration tests are located in `test/integration` directory. The test would setup [a KinD cluster](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) and use [`kubectl`](https://kubernetes.io/docs/reference/kubectl/kubectl/) CLI to run the tests. Make sure you have Docker runtime so that the KinD cluster can be created automatically.
-- Install [Caddy](https://caddyserver.com/docs/install) to run a local reverse proxy. Run `sudo caddy run` to start the server.
-- In `/etc/hosts`, add the following line: `127.0.0.1 acme.test`.
+- Integration tests are located in the `test/integration` directory. The tests will set up [a KinD cluster](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) and use [`kubectl`](https://kubernetes.io/docs/reference/kubectl/kubectl/) CLI to run the tests. Make sure you have Docker runtime so that the KinD cluster can be created automatically.
+- From the project's root directory, run `sudo caddy run` to start the Caddy reverse proxy using the configuration in `Caddyfile`. Make sure to update the `/etc/hosts` file.
 - Run `make test-integration` to run integration tests.
 
 ### Helm testing
 
-- Run `make test-helm` to test changes in Helm chart
-- If the test snapshot changes are expected, run `test-helm-and-update-snapshots` to update the snapshots.
+- Run `make test-helm` to test changes to the Helm chart.
+- If the test snapshot changes are expected, run `make test-helm-and-update-snapshots` to update the snapshots.
 
-### Debugging
+## Debugging
 
-You can debug the Gateway locally using Minikube or other Kubernetes environments. The following guide assumes you already have a connector and a gateway deployed in your cluster.
+You can debug the Gateway locally using Minikube or other Kubernetes environments. The following guide assumes you already have a Connector and a Gateway deployed in your cluster.
 
-#### Debugging with Minikube
+### Debugging with Minikube
 
 1. **Point Docker to Minikube's Docker Daemon**
 
-   This allows you to build images directly in the Minikube environment:
+   This lets you build images directly in the Minikube environment:
 
    ```sh
    eval $(minikube docker-env)
@@ -39,31 +57,31 @@ You can debug the Gateway locally using Minikube or other Kubernetes environment
 
 2. **Build the Debug Image**
 
-   Build a debug-enabled image using the provided Makefile target (make sure you have [goreleaser](https://goreleaser.com/install/) installed):
+   Build the debug image using the provided Makefile target. Make sure you have [goreleaser](https://goreleaser.com/install/) installed before running this command.
 
    ```sh
    make build
    ```
 
    It will create the `twingate/kubernetes-access-gateway` image with the following tags:
-    - `<version>-local-<hash>-linux-arm64`
-    - `<version>-local-<hash>-linux-amd64`
-    - `<version>-local-<hash>-linux-amd64-debug`
-    - `<version>-local-<hash>-linux-arm64-debug`
+   - `<version>-local-<hash>-linux-arm64`
+   - `<version>-local-<hash>-linux-amd64`
+   - `<version>-local-<hash>-linux-amd64-debug`
+   - `<version>-local-<hash>-linux-arm64-debug`
 
 3. **Update the Gateway Deployment**
 
-   Load the image you want to run to minikube:
+   Load the image you want to run into Minikube:
 
    ```sh
-     minikube image load <the image:tag to from previous step>
+   minikube image load <the image:tag from the previous step>
    ```
 
-   Upgrade (or install) the gateway deployment to use your local debug image and enable diagnostic mode (Delve debugger):
+   Upgrade (or install) the Gateway deployment to use your local debug image and enable diagnostic mode (Delve debugger):
 
    ```sh
    helm upgrade <release-name> ./deploy/gateway/ --install -f <values.yaml> \
-     --set image.tag="<one of the tags from previous step>" \
+     --set image.tag="<one of the tags from the previous step>" \
      --set livenessProbe.timeoutSeconds=3600 \
      --set readinessProbe.timeoutSeconds=3600
    ```
@@ -72,7 +90,7 @@ You can debug the Gateway locally using Minikube or other Kubernetes environment
 
 4. **Port Forward to the Debugger**
 
-   Forward port 2345 from the gateway pod to your local machine:
+   Forward port 2345 from the Gateway pod to your local machine:
 
    ```sh
    kubectl port-forward pod/<gateway-pod> 2345:2345
@@ -82,14 +100,10 @@ You can debug the Gateway locally using Minikube or other Kubernetes environment
 
    Use your Go debugger (e.g., GoLand, VS Code, or Delve CLI) to connect to `127.0.0.1:2345`.
 
----
-
 ### What Happens When Diagnostic Mode Is Enabled?
 
-- The gateway container will start with the Delve debugger in headless mode, listening on port 2345.
+- The Gateway container will start with the Delve debugger in headless mode, listening on port 2345.
 - You can set breakpoints and debug the Go process remotely.
-
----
 
 ### Troubleshooting
 
