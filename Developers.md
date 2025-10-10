@@ -30,6 +30,10 @@ To run the local setup, from the project's root directory:
 
 ## Testing
 
+### Unit testing
+
+- Run `make test` to run Go unit tests.
+
 ### Integration testing
 
 - Integration tests are located in the `test/integration` directory. The tests will set up [a KinD cluster](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) and use [`kubectl`](https://kubernetes.io/docs/reference/kubectl/kubectl/) CLI to run the tests. Make sure you have Docker runtime so that the KinD cluster can be created automatically.
