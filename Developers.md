@@ -36,9 +36,41 @@ To run the local setup, from the project's root directory:
 
 ### Integration testing
 
-- Integration tests are located in the `test/integration` directory. The tests will set up [a KinD cluster](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) and use [`kubectl`](https://kubernetes.io/docs/reference/kubectl/kubectl/) CLI to run the tests. Make sure you have Docker runtime so that the KinD cluster can be created automatically.
-- From the project's root directory, run `sudo caddy run` to start the Caddy reverse proxy using the configuration in `Caddyfile`. Make sure to update the `/etc/hosts` file.
-- Run `make test-integration` to run integration tests.
+- Goal: Test Gateway functionality with real `kubectl` CLI and a Kubernetes cluster (using KinD). The Gateway runs as part of Go tests so code coverage is included.
+
+- Prerequisites:
+  - Caddy
+  - `kubectl` CLI
+  - Note that KinD clusters are created and instrumented by each test so no need to set up a cluster manually.
+
+- Test environment:
+  - Gateway runs outside the cluster as part of Go tests
+  - Caddy runs outside the cluster
+  - Mock Client and Controller run outside the cluster
+
+- Running:
+  - From the project's root directory, run `sudo caddy run` to start the Caddy reverse proxy using the configuration in `Caddyfile`. Make sure to update the `/etc/hosts` file (see [Installation](#installation) section above).
+  - Run `make test-integration` to run integration tests.
+
+### End-to-end (E2E) testing
+
+- Goal: Test the full end-to-end flow from user tools (`kubectl`) to the protected resource (a KinD cluster) via a Gateway within the cluster. The Gateway is packaged as a Docker image and deployed in the KinD cluster as a Helm chart. E2E tests cover both Docker image and Helm chart.
+
+- Prerequisites:
+  - Caddy
+  - `kubectl` CLI
+  - `kind` CLI
+    - Note that like integration tests, KinD clusters are auto-created. However, the tests need `kind` CLI to load the Docker image into the cluster.
+
+- Test environment:
+  - Gateway runs within the cluster as a Helm chart
+  - Caddy runs outside the cluster
+  - Mock Client and Controller run outside the cluster
+
+- Running:
+  - From the project's root directory, run `sudo caddy run` to start the Caddy reverse proxy using the configuration in `Caddyfile`. Make sure to update the `/etc/hosts` file (see [Installation](#installation) section above).
+  - Run `make build` to build the Docker image.
+  - Run `make test-e2e` to run E2E tests.
 
 ### Helm testing
 
