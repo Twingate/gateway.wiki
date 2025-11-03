@@ -1,6 +1,7 @@
 - [[Home]]
 - [[Quick Start Guide]]
 - [[Installation]]
+- [[How it works]]
 - [[Troubleshooting]]
 - [[Known Issues and Limitations]]
 - [[Session Recordings]]
