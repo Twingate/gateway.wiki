@@ -86,3 +86,42 @@ The Gateway's TLS certificate must include all possible hostnames in the Subject
 - All resource aliases, if configured (e.g., `cluster-a.int`, `cluster-b.int`)
 
 This ensures both the Twingate Client and `kubectl` can successfully validate the certificate during their respective TLS handshakes.
+
+# Kubernetes Authentication, Authorization and Audit
+
+## Authentication
+
+The Gateway first authenticates the user using the Gateway Access Token (GAT). This token is issued by the Twingate control plane after the user satisfies all security policies of the Kubernetes resource—the same policies that apply to network resources in Twingate, including MFA, device trust, geo-location, and conditional access policies like JIT. The Twingate Client includes the GAT in its initial request to authenticate to the Gateway.
+
+The Gateway then authenticates to the protected Kubernetes API server using [a service account token](https://kubernetes.io/docs/reference/access-authn-authz/authentication/#service-account-tokens), and impersonates the Twingate user using [Kubernetes impersonation headers](https://kubernetes.io/docs/reference/access-authn-authz/authentication/#user-impersonation). The service account must have necessary impersonation permissions.
+
+- **In-cluster**: When the Gateway is deployed inside the cluster, it uses the token of the service account associated with the Gateway pod. The Gateway Helm chart will create a dedicated service account for the Gateway with necessary impersonation permissions.
+- **Out-cluster**: When the Gateway is deployed outside the cluster, it must be configured with a service account token that has necessary impersonation permissions.
+
+## Authorization
+
+Kubernetes RBAC authorization can be configured based on Twingate identity forwarded by the Gateway via impersonation headers.
+
+The Gateway forwards both Twingate user email and their groups to the Kubernetes API server. Only groups that grant the user access to the Kubernetes resource are forwarded.
+```
+$ kubectl --context twingate-k8s-cluster auth whoami
+ATTRIBUTE   VALUE
+Username    alex@acme.com
+Groups      [engineering on-call twingate:authenticated system:authenticated]
+```
+
+For Twingate service accounts, the Gateway forwards the service account key ID as the username and the service account name and ID as groups to the Kubernetes API server.
+```
+$ kubectl --context twingate-k8s-cluster auth whoami
+ATTRIBUTE   VALUE
+Username    <service-account-key-id>
+Groups      [<service-account-name> <service-account-id> twingate:service-accounts twingate:authenticated system:authenticated]
+```
+
+Special groups:
+- `twingate:authenticated`: All entities authenticated by Twingate
+- `twingate:service-accounts`: All service accounts authenticated by Twingate
+
+## Audit
+
+The Gateway logs all HTTP requests and interactive sessions, e.g. `kubectl exec`, to standard output, which can be configured to forward to a storage system. See [Session Recordings](https://github.com/Twingate/kubernetes-access-gateway/wiki/Session-Recordings) for more details.
