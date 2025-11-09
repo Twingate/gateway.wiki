@@ -1,6 +1,6 @@
 The Kubernetes Access Gateway acts as an authenticated L7 proxy between `kubectl` and your Kubernetes API server, enabling secure access to private clusters through Twingate's Zero Trust network.
 
-## Connection Flow
+# Connection Flow
 
 A Kubernetes resource is configured on Twingate as follows:
 - Address: `10.0.0.1` - The address of the Kubernetes API server that is reachable by the Gateway
@@ -47,7 +47,7 @@ sequenceDiagram
     Gateway-->>kubectl: Forward response
 ```
 
-### Connection Steps
+## Connection Steps
 
 - **`kubeconfig` Sync**: The Twingate Client automatically updates `~/.kube/config` with the Kubernetes resource configuration, allowing the user to switch to the `kubecontext` and run `kubectl` commands seamlessly.
 - **1️⃣ `kubectl` Initiates Connection**: The user runs `kubectl get pods`, which opens a TCP connection to `10.0.0.1`. Traffic flows through Twingate's encrypted tunnel between Client and Connector.
@@ -57,7 +57,7 @@ sequenceDiagram
 - **Inner TLS**: `kubectl` establishes its own TLS connection with the Gateway (thinking it's talking to the API server).
 - **6️⃣ 7️⃣ 8️⃣ 9️⃣ Request Proxying**: Gateway forwards the HTTP request to the Kubernetes API server at `10.0.0.1`, and returns the response to `kubectl`.
 
-### Resource Address
+## Resource Address
 
 Like Network resources in Twingate, a Kubernetes resource's address should point to the final destination—the Kubernetes API server that the Gateway can reach.
 
@@ -74,7 +74,7 @@ When the Gateway is deployed inside the cluster, multiple Kubernetes resources m
 
 Twingate Client uses the resource aliases instead of the addresses when syncing `kubeconfig`. Each resource gets a unique kubecontext in `~/.kube/config`, allowing users to switch between clusters even when they share the same underlying address.
 
-### TLS Certificates
+## TLS Certificates
 
 The Gateway terminates two TLS connections, presenting itself as the Kubernetes API server:
 
