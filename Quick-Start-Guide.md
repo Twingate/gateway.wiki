@@ -7,6 +7,8 @@ Before you begin, make sure you have:
 - [Helm](https://helm.sh/docs/intro/install/) installed
 - [`kubectl`](https://kubernetes.io/docs/tasks/tools/#kubectl) installed
 
+We also recommend viewing a [demo overview](https://youtu.be/kLE9txLo8Kg?si=iUrjzFuILMwnWCVI&t=1038) of the user experience and setup process.
+
 # Installation
 
 The easiest way to install the Twingate Kubernetes Access Gateway is using the [Twingate Kubernetes Operator](https://github.com/Twingate/kubernetes-operator).
