@@ -20,7 +20,7 @@
 
 To run the local setup, from the project's root directory:
 - Run `sudo caddy run` to start the Caddy reverse proxy using the configuration in `Caddyfile`. Make sure to update the `/etc/hosts` file.
-- Run `go run ./tools/local/main.go`
+- Run `go run ./tools/local`
 - Run the command `go run main.go start ...` shown in the output to start the Gateway
   - To run the Gateway in GoLand,
     - Create a Go Build configuration
