@@ -70,3 +70,18 @@ E1120 18:17:28.472082   18859 memcache.go:265] "Unhandled Error" err="couldn't g
 If the `~/.kube` directory doesn't exist on the machine, the Twingate Client configuration sync will not work.
 
 **Resolution:** Create the `~/.kube` directory. After this, the configuration sync should succeed.
+
+
+## `~/.kube/config` content is not synced on macOS
+
+Check the Twingate Client logs for the following error:
+```
+[ERROR] [client] Sync kubernetes resources finished: Failed to create kubeconfig at /var/root/.kube/config: Permission denied (os error 13)
+```
+
+This error indicates that the Twingate Client is running as the root user whose home directory is `/var/root` on macOS. This could happen if Twingate is installed via an MDM like Kandji.
+
+**Resolution:** Make sure the Twingate Client is running as the current user. You can check the user running the Twingate Client by running:
+```
+ps aux | grep '[T]wingate.app'
+```
