@@ -23,10 +23,9 @@ Secure access to private Kubernetes clusters with identity propagation, RBAC int
 Secure access to SSH servers with certificate-based authentication, CA management, and full channel support (shell, exec, SFTP, port forwarding).
 
 - [[Quick Start Guide|SSH-Quick-Start-Guide]]
-- [[Installation|SSH-Installation]]
 - [[Key Features|SSH-Key-Features]]
 
-### HTTP/HTTPS *(Coming Soon)*
+### Web App *(Coming Soon)*
 Secure access to web applications with identity-aware reverse proxying.
 
 ### Database *(Coming Soon)*
