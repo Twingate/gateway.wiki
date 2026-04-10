@@ -12,6 +12,6 @@ The recommended way to get started is with the [Twingate Terraform provider](htt
 
 These guides use a local SSH CA for simplicity, where the Gateway holds the CA private key and signs certificates directly. This is a good way to try out SSH access through the Gateway, but for production deployments consider using an external CA such as HashiCorp Vault. See [[SSH Overview|SSH-Overview]] for more on CA modes.
 
-## GCP
-
+- **[Local SSH CA on AWS](https://registry.terraform.io/providers/Twingate/twingate/latest/docs/guides/aws-gateway-ssh-self-signed-guide)** - Deploy a Gateway with SSH access on AWS.
+- **[Local SSH CA on DigitalOcean](https://registry.terraform.io/providers/Twingate/twingate/latest/docs/guides/do-gateway-ssh-self-signed-guide)** - Deploy a Gateway with SSH access on DigitalOcean.
 - **[Local SSH CA on GCE](https://registry.terraform.io/providers/Twingate/twingate/latest/docs/guides/gce-gateway-ssh-self-signed-guide)** - Deploy a Gateway with SSH access on Google Compute Engine.

@@ -15,15 +15,15 @@ The Gateway extends your existing Twingate deployment, leveraging private networ
 ### Kubernetes
 Secure access to private Kubernetes clusters with identity propagation, RBAC integration, and session recording for `kubectl` commands.
 
+- [[Overview|Kubernetes-Overview]]
 - [[Quick Start Guide|Kubernetes-Quick-Start-Guide]]
 - [[Installation|Kubernetes-Installation]]
-- [[Overview|Kubernetes-Overview]]
 
 ### SSH
-Secure access to SSH servers with certificate-based authentication, CA management, and full channel support (shell, exec, SFTP, port forwarding).
+Secure access to SSH servers with identity propagation, session recording, and support for shell, exec, SFTP, and port forwarding.
 
-- [[Quick Start Guide|SSH-Quick-Start-Guide]]
 - [[Overview|SSH-Overview]]
+- [[Quick Start Guide|SSH-Quick-Start-Guide]]
 
 ### Web App *(Coming Soon)*
 Secure access to web applications with identity-aware reverse proxying.

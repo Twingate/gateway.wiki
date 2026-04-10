@@ -10,8 +10,6 @@ The Gateway supports three CA modes for signing certificates:
 - **Manual**: Loads a CA private key from a file or Kubernetes secret. Recommended for production without Vault.
 - **Vault**: Uses HashiCorp Vault's SSH secrets engine for certificate signing, with support for Token, AppRole, GCP, and AWS authentication.
 
-See [[SSH Installation|SSH-Installation]] for CA configuration details.
-
 ## Audit
 
 The Gateway logs all SSH sessions with user identity attribution, including connection metadata (client/server protocol versions, session ID), channel types, and request types. Interactive sessions (shell, exec) are recorded in [Asciicast v2 format](https://docs.asciinema.org/manual/asciicast/v2/) for playback and forensic review.

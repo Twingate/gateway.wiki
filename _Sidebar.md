@@ -2,15 +2,15 @@
 - [[How It Works]]
 
 **Kubernetes**
+- [[Overview|Kubernetes-Overview]]
 - [[Quick Start Guide|Kubernetes-Quick-Start-Guide]]
 - [[Installation|Kubernetes-Installation]]
-- [[Overview|Kubernetes-Overview]]
 - [[Troubleshooting|Kubernetes-Troubleshooting]]
 - [[Known Issues|Kubernetes-Known-Issues]]
 
 **SSH**
-- [[Quick Start Guide|SSH-Quick-Start-Guide]]
 - [[Overview|SSH-Overview]]
+- [[Quick Start Guide|SSH-Quick-Start-Guide]]
 
 **Operations**
 - [[Monitoring]]
