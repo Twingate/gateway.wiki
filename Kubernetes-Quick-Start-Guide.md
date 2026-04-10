@@ -11,7 +11,7 @@ We also recommend viewing a [demo overview](https://youtu.be/kLE9txLo8Kg?si=iUrj
 
 # Installation
 
-The easiest way to install the Twingate Kubernetes Access Gateway is using the [Twingate Kubernetes Operator](https://github.com/Twingate/kubernetes-operator).
+The easiest way to install the Gateway for Kubernetes is using the [Twingate Kubernetes Operator](https://github.com/Twingate/kubernetes-operator).
 
 ## Step 1: Prepare your Twingate network
 
@@ -34,7 +34,7 @@ twingateOperator:
   network: "<network-name>"
   remoteNetworkId: "<the ID of the Remote Network from step 1>"
 
-kubernetes-access-gateway:
+gateway:
   enabled: true  # Enable Gateway subchart
   twingate:
     network: <network-name>
@@ -56,17 +56,17 @@ helm upgrade twop oci://ghcr.io/twingate/helmcharts/twingate-operator --install 
 
 ```bash
 $ kubectl get pods
-NAME                                              READY   STATUS    RESTARTS   AGE
-twop-kubernetes-access-gateway-857d66957f-8hbzx   1/1     Running   0          55s
-twop-twingate-operator-6f5798f47c-kxnck           1/1     Running   0          55s
+NAME                                       READY   STATUS    RESTARTS   AGE
+twop-gateway-857d66957f-8hbzx              1/1     Running   0          55s
+twop-twingate-operator-6f5798f47c-kxnck    1/1     Running   0          55s
 ```
 
 - There should be a `TwingateResource` created by the operator. This resource represents the Kubernetes API Server of the cluster.
 
 ```bash
 $ kubectl get twingateresources
-NAME                                      ID                         DISPLAY NAME            ADDRESS                                ALIAS                AGE
-twop-kubernetes-access-gateway-resource   UmVzb3VyY2U6Mjk2OTI1Mw==   My Kubernetes Cluster   kubernetes.default.svc.cluster.local   my-k8s-cluster.int   67s
+NAME                    ID                         DISPLAY NAME            ADDRESS                                ALIAS                AGE
+twop-gateway-resource   UmVzb3VyY2U6Mjk2OTI1Mw==   My Kubernetes Cluster   kubernetes.default.svc.cluster.local   my-k8s-cluster.int   67s
 ```
 
 - After a few moments, a Resource should be created and visible in Twingate Admin Console. Assign your user or group to the Resource.
@@ -113,7 +113,7 @@ my-connector   Q29ubmVjdG9yOjU0NzQ0MQ==   indigo-spoonbill   10s
 
 - In your client, you should see the "My Kubernetes Cluster" resource. Hovering the resource should show the "Sync Kubernetes Configuration" button.
 
-<img width="531" alt="Screenshot 2025-06-26 at 3 34 48 PM" src="https://github.com/user-attachments/assets/8aa3e90a-8f5a-4524-8e4e-23a99c190c7b" />
+<img width="531" alt="Screenshot 2025-06-26 at 3 34 48 PM" src="https://github.com/user-attachments/assets/8aa3e90a-8f5a-4524-8e4e-23a99c190c7b" />
 
 
 - Click the button. A new `twingate-my-kubernetes-cluster` context will be added to your `~/.kube/config` file.
@@ -127,4 +127,4 @@ Username    minhtu@twingate.com
 Groups      [Everyone system:authenticated]
 ```
 
-Congratulations! You have successfully installed the Twingate Kubernetes Access Gateway.
+Congratulations! You have successfully set up Kubernetes access via the Gateway.

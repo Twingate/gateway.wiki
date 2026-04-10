@@ -1,11 +1,8 @@
-## Use Vector to Sync Recordings to GCS
+The Gateway records interactive sessions (e.g., `kubectl exec`, SSH shell) in [Asciicast v2 format](https://docs.asciinema.org/manual/asciicast/v2/) (playable with the [Twingate session player](https://www.twingate.com/sessionplayer) or `asciinema play`) and emits them as structured JSON audit logs to stderr. Each log entry has `logger: "gateway.audit"` and contains the recording content in the `asciicast` field, with an `asciicast_sequence_num` that increments on each flush (long sessions produce multiple entries). Since recordings are just structured logs on stderr, they can be routed to any storage backend using standard log pipelines (Vector, Fluentd, Fluent Bit, etc.).
 
-### Overview of Vector
+## Example: Use Vector to Sync Recordings to GCS
 
-[Vector](https://vector.dev/) is an enterprise-grade, open-source observability pipeline platform that enables efficient collection, transformation, and routing of observability data. This robust solution provides vendor-independent functionality with extensive configuration options, facilitating seamless integration of logs, metrics, and traces across diverse source systems and destination endpoints.
-
-Using the [vector helm chart](https://vector.dev/docs/setup/installation/package-managers/helm/).
-To install Vector using Helm, first add the Vector repository and update your local repositories:
+[Vector](https://vector.dev/) is an open-source observability pipeline that can collect, transform, and route logs. This example uses the [Vector Helm chart](https://vector.dev/docs/setup/installation/package-managers/helm/) to filter session recordings from Gateway pods and export them as `.cast` files to Google Cloud Storage.
 
 ### Prerequisites
 
@@ -13,7 +10,7 @@ Prior to configuring Vector, ensure the following prerequisites are met:
 
 1. Create a Google Cloud Storage bucket for log storage.
 2. Establish a Service Account in Google Cloud Platform with appropriate bucket write permissions. We'll be using this user with Workload Identity to authenticate the Vector pods.
-3. Apply the `vector.dev/twingate-gateway=true` label to the target gateway pods by applying the gateway's `podLabels` setting in its values.yaml (see [podLabels](https://github.com/Twingate/kubernetes-access-gateway/blob/master/deploy/gateway/values.yaml#L46C1-L46C10))
+3. Apply the `vector.dev/twingate-gateway=true` label to the target Gateway pods by applying the Gateway's `podLabels` setting in its `values.yaml`.
 
 ### Vector Installation and Configuration
 
@@ -27,7 +24,7 @@ Create a configuration file named `values.yaml` that defines the Vector logs pro
 role: Agent
 logLevel: "info"
 env:
-  - name: VECTOR_SELF_NODE_NAME  # TODO: replace this
+  - name: VECTOR_SELF_NODE_NAME
     valueFrom:
       fieldRef:
         fieldPath: spec.nodeName
@@ -94,7 +91,7 @@ customConfig:
       type: gcp_cloud_storage
       inputs:
         - session_logging
-      bucket: YOU_GCS_BUCKET_NAME
+      bucket: <YOUR_GCS_BUCKET_NAME>  # TODO: replace this
       key_prefix: sessionrecordings/{{"{{"}} .user_id {{"}}"}}_{{"{{"}} .filename_ts_part {{"}}"}}_{{"{{"}} .asciicast_sequence_num {{"}}"}}
       filename_extension: cast
       filename_append_uuid: false

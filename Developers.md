@@ -16,7 +16,7 @@
 
 ## Running locally
 
-`tools/local/main.go` script runs fake implementations of Twingate components (Client and Controller) to simulate a full end-to-end flow locally from user tools (like `kubectl`) to the protected resources (a KinD cluster) via a Gateway. The script will also set up the KinD cluster (if it doesn't already exist) with a relevant service account and RBAC rule for the local user.
+`tools/local/main.go` script runs fake implementations of Twingate components (Client and Controller) to simulate a full end-to-end flow locally from protocol clients to protected resources via a Gateway. The script sets up the necessary infrastructure for each supported protocol (e.g., a KinD cluster for Kubernetes, a Docker-based OpenSSH server for SSH).
 
 To run the local setup, from the project's root directory:
 - Run `sudo caddy run` to start the Caddy reverse proxy using the configuration in `Caddyfile`. Make sure to update the `/etc/hosts` file.
@@ -25,7 +25,7 @@ To run the local setup, from the project's root directory:
   - To run the Gateway in GoLand,
     - Create a Go Build configuration
     - Set program arguments to `start ...` shown in the output. Alternatively, set environment variables instead of command flags.
-- Run `kubectl --kubeconfig kubeconfig-local auth whoami` to verify the setup is working.
+- Run the verification commands shown in the tool output to confirm each protocol is working (e.g., `kubectl` for Kubernetes, `ssh` for SSH).
 
 
 ## Testing
@@ -36,7 +36,7 @@ To run the local setup, from the project's root directory:
 
 ### Integration testing
 
-- Goal: Test Gateway functionality with real `kubectl` CLI and a Kubernetes cluster (using KinD). The Gateway runs as part of Go tests so code coverage is included.
+- Goal: Test Gateway functionality against real upstream services for each supported protocol. The Gateway runs as part of Go tests so code coverage is included.
 
 - Prerequisites:
   - Caddy
@@ -54,7 +54,7 @@ To run the local setup, from the project's root directory:
 
 ### End-to-end (E2E) testing
 
-- Goal: Test the full end-to-end flow from user tools (`kubectl`) to the protected resource (a KinD cluster) via a Gateway within the cluster. The Gateway is packaged as a Docker image and deployed in the KinD cluster as a Helm chart. E2E tests cover both Docker image and Helm chart.
+- Goal: Test the full end-to-end flow from protocol clients (`kubectl`) to the protected resource (a KinD cluster) via a Gateway within the cluster. E2E tests currently cover Kubernetes only. The Gateway is packaged as a Docker image and deployed in the KinD cluster as a Helm chart. E2E tests cover both Docker image and Helm chart.
 
 - Prerequisites:
   - Caddy
@@ -79,7 +79,7 @@ To run the local setup, from the project's root directory:
 
 ## Debugging
 
-You can debug the Gateway locally using Minikube or other Kubernetes environments. The following guide assumes you already have a Connector and a Gateway deployed in your cluster.
+`make build` produces debug image variants (tagged with `-debug`) that include the [Delve](https://github.com/go-delve/delve) debugger. You can use these images to debug the Gateway running inside a Kubernetes cluster, which is useful for troubleshooting issues related to networking, Helm chart configuration, probes, and RBAC that aren't reproducible when running the Gateway locally. The following guide assumes you already have a Connector and a Gateway deployed in your cluster.
 
 ### Debugging with Minikube
 
@@ -99,11 +99,11 @@ You can debug the Gateway locally using Minikube or other Kubernetes environment
    make build
    ```
 
-   It will create the `twingate/kubernetes-access-gateway` image with the following tags:
-   - `<version>-local-<hash>-linux-arm64`
-   - `<version>-local-<hash>-linux-amd64`
-   - `<version>-local-<hash>-linux-amd64-debug`
-   - `<version>-local-<hash>-linux-arm64-debug`
+   It will create the `twingate/gateway` image with the following tags:
+   - `<version>-linux-arm64`
+   - `<version>-linux-amd64`
+   - `<version>-linux-amd64-debug`
+   - `<version>-linux-arm64-debug`
 
 3. **Update the Gateway Deployment**
 
@@ -149,7 +149,7 @@ You can debug the Gateway locally using Minikube or other Kubernetes environment
 ## Releasing
 
 We use tags to release. `Makefile` has shortcut commands to release development or production releases.
-Semantic Release is used to determine the version (see `go tool svu next`).
+The next version is determined using semantic versioning (see `go tool svu next`).
 
 - `make cut-release`        - release a dev release (ex: `v0.2.1-dev+7a5384c`)
 - `make cut-release-prod`   - release a production release (ex: `v0.2.2`)

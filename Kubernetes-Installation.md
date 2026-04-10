@@ -1,9 +1,9 @@
-Twingate Kubernetes Access Gateway needs a Twingate Network and other components (Client and Connector) to function. For a step-by-step setup from scratch, see the [Quick Start Guide](https://github.com/Twingate/kubernetes-access-gateway/wiki/Quick-Start-Guide).
+The Gateway needs a Twingate Network and other components (Client and Connector) to function. For a step-by-step setup from scratch, see the [[Quick Start Guide|Kubernetes-Quick-Start-Guide]].
 
 
 # Deployment Options
 
-The Kubernetes Access Gateway can be deployed in several configurations, depending on your network architecture and security requirements:
+The Gateway can be deployed in several configurations, depending on your network architecture and security requirements:
 
 1. **Connector and Gateway Inside Cluster (Recommended)** - Both the Twingate Connector and Gateway are deployed within your Kubernetes cluster. This provides the simplest setup and management experience, with all components running in the same environment. This guide primarily focuses on this configuration.
 
@@ -25,7 +25,7 @@ twingateOperator:
   network: "<network-name>"
   remoteNetworkId: "<the ID of the Remote Network>"
 
-kubernetes-access-gateway:
+gateway:
   enabled: true  # Enable the Gateway subchart
   twingate:
     network: "<network-name>"
@@ -47,8 +47,8 @@ This will install the Gateway Helm Chart and annotate the Gateway service so tha
 
 ```bash
 $ kubectl get twingateresources
-NAME                                      ID                         DISPLAY NAME            ADDRESS                                ALIAS                AGE
-twop-kubernetes-access-gateway-resource   UmVzb3VyY2U6Mjk2OTI1Mw==   My Kubernetes Cluster   kubernetes.default.svc.cluster.local   my-k8s-cluster.int   67s
+NAME                    ID                         DISPLAY NAME            ADDRESS                                ALIAS                AGE
+twop-gateway-resource   UmVzb3VyY2U6Mjk2OTI1Mw==   My Kubernetes Cluster   kubernetes.default.svc.cluster.local   my-k8s-cluster.int   67s
 ```
 
 After a few moments, a resource should be created and visible in Twingate Admin Console.
@@ -58,7 +58,7 @@ Assign your user or group to the resource.
 
 # Installation using Helm
 
-The Gateway Helm Chart is hosted on [Github Container registry](https://github.com/Twingate/kubernetes-access-gateway/pkgs/container/helmcharts%2Fkubernetes-access-gateway).
+The Gateway Helm Chart is hosted on [Github Container registry](https://github.com/Twingate/gateway/pkgs/container/helmcharts%2Fgateway).
 
 Create `values.yaml` with the following content. Note that `<network-name>` is the name of your Twingate Network i.e. you access Twingate via `https://<network-name>.twingate.com`.
 
@@ -75,7 +75,7 @@ tls:
 Apply this configuration to install the Gateway:
 
 ```bash
-helm upgrade gateway oci://ghcr.io/twingate/helmcharts/kubernetes-access-gateway --install --wait -f ./values.yaml
+helm upgrade gateway oci://ghcr.io/twingate/helmcharts/gateway --install --wait -f ./values.yaml
 ```
 
 On successfully installation, Helm should display information about the Gateway that you need to create a Kubernetes resource in Admin Console
@@ -87,9 +87,9 @@ Admin Console URL - https://<network-name>.twingate.com
 
 1. The Gateway is accessible via its ClusterIP DNS at
 
-gateway-kubernetes-access-gateway.default.svc.cluster.local
+gateway.default.svc.cluster.local
 
-2. The Gateway uses TLS certificates from the "gateway-kubernetes-access-gateway-tls" Secret. The CA certificate is
+2. The Gateway uses TLS certificates from the "gateway-tls" Secret. The CA certificate is
 
 -----BEGIN CERTIFICATE-----
 MIIDSjCCAjKgAwIBAgIRAL24+wmZMdURdJ8z2GTQT3owDQYJKoZIhvcNAQELBQAw
@@ -104,7 +104,7 @@ In Admin Console, create a new resource with the following details. This resourc
 - Name: `My Kubernetes Cluster`
 - Address: `kubernetes.default.svc.cluster.local`
 - Alias: `my-k8s-cluster.int`
-- Gateway Address: `gateway-kubernetes-access-gateway.default.svc.cluster.local` (copy from the previous step)
+- Gateway Address: `gateway.default.svc.cluster.local` (copy from the previous step)
 - CA Certificate: (copy from the previous step)
   ```
   -----BEGIN CERTIFICATE-----
@@ -135,13 +135,13 @@ service:
 Apply this configuration to install the Gateway:
 
 ```bash
-helm upgrade gateway oci://ghcr.io/twingate/helmcharts/kubernetes-access-gateway --install --wait -f ./values.yaml
+helm upgrade gateway oci://ghcr.io/twingate/helmcharts/gateway --install --wait -f ./values.yaml
 ```
 
 The Gateway will now be accessible by the Connector via the LoadBalancer's IP or hostname. You can get the LoadBalancer address with the following command:
 
 ```bash
-$ kubectl get service -w gateway-kubernetes-access-gateway -o jsonpath='{.status.loadBalancer.ingress[0]}'
+$ kubectl get service -w gateway -o jsonpath='{.status.loadBalancer.ingress[0]}'
 {"ip":"10.138.0.39","ipMode":"VIP"}
 ```
 
