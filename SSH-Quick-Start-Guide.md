@@ -1,4 +1,4 @@
-The Gateway can proxy SSH connections, allowing users to access SSH servers through their Twingate identity without managing individual SSH keys. See [[SSH Key Features|SSH-Key-Features]] for details on how it works.
+The Gateway can proxy SSH connections, allowing users to access SSH servers through their Twingate identity without managing individual SSH keys. See [[SSH Overview|SSH-Overview]] for details on how it works.
 
 # Prerequisites
 
@@ -10,7 +10,7 @@ The Gateway can proxy SSH connections, allowing users to access SSH servers thro
 
 The recommended way to get started is with the [Twingate Terraform provider](https://registry.terraform.io/providers/Twingate/twingate/latest/docs), which provides complete, runnable examples. Each guide includes full Terraform configurations, startup scripts, and step-by-step deployment instructions.
 
-These guides use a local SSH CA for simplicity, where the Gateway holds the CA private key and signs certificates directly. This is a good way to try out SSH access through the Gateway, but for production deployments consider using an external CA such as HashiCorp Vault. See [[SSH Key Features|SSH-Key-Features]] for more on CA modes.
+These guides use a local SSH CA for simplicity, where the Gateway holds the CA private key and signs certificates directly. This is a good way to try out SSH access through the Gateway, but for production deployments consider using an external CA such as HashiCorp Vault. See [[SSH Overview|SSH-Overview]] for more on CA modes.
 
 ## GCP
 

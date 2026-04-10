@@ -4,13 +4,13 @@
 **Kubernetes**
 - [[Quick Start Guide|Kubernetes-Quick-Start-Guide]]
 - [[Installation|Kubernetes-Installation]]
-- [[Key Features|Kubernetes-Key-Features]]
+- [[Overview|Kubernetes-Overview]]
 - [[Troubleshooting|Kubernetes-Troubleshooting]]
 - [[Known Issues|Kubernetes-Known-Issues]]
 
 **SSH**
 - [[Quick Start Guide|SSH-Quick-Start-Guide]]
-- [[Key Features|SSH-Key-Features]]
+- [[Overview|SSH-Overview]]
 
 **Operations**
 - [[Monitoring]]
