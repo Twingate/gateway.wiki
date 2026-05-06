@@ -11,6 +11,7 @@
 **SSH**
 - [[Overview|SSH-Overview]]
 - [[Quick Start Guide|SSH-Quick-Start-Guide]]
+- [[Installation|SSH-Installation]]
 
 **Operations**
 - [[Monitoring]]

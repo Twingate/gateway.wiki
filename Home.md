@@ -24,6 +24,7 @@ Secure access to SSH servers with identity propagation, session recording, and s
 
 - [[Overview|SSH-Overview]]
 - [[Quick Start Guide|SSH-Quick-Start-Guide]]
+- [[Installation|SSH-Installation]]
 
 ### Web App *(Coming Soon)*
 Secure access to web applications with identity-aware reverse proxying.
