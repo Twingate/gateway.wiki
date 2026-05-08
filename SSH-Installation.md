@@ -77,7 +77,13 @@ SSH_CA_ID=$(curl -s -X POST \
   -H "X-API-KEY: ${TWINGATE_API_TOKEN}" \
   -H "Content-Type: application/json" \
   -d "$(jq -n --arg pk "$(cat ssh_ca.pub)" '{
-    query: "mutation($name: String!, $publicKey: String!) { sshCertificateAuthorityCreate(name: $name, publicKey: $publicKey) { ok error entity { id } } }",
+    query: "mutation($name: String!, $publicKey: String!) {
+      sshCertificateAuthorityCreate(name: $name, publicKey: $publicKey) {
+        ok
+        error
+        entity { id }
+      }
+    }",
     variables: { name: "Homelab SSH CA", publicKey: $pk }
   }')" \
   "https://${TWINGATE_TENANT}.twingate.com/api/graphql/" \
@@ -93,7 +99,13 @@ X509_CA_ID=$(curl -s -X POST \
   -H "X-API-KEY: ${TWINGATE_API_TOKEN}" \
   -H "Content-Type: application/json" \
   -d "$(jq -n --arg cert "$(cat tls.crt)" '{
-    query: "mutation($name: String!, $certificate: String!) { x509CertificateAuthorityCreate(name: $name, certificate: $certificate) { ok error entity { id } } }",
+    query: "mutation($name: String!, $certificate: String!) {
+      x509CertificateAuthorityCreate(name: $name, certificate: $certificate) {
+        ok
+        error
+        entity { id }
+      }
+    }",
     variables: { name: "Homelab X509 CA", certificate: $cert }
   }')" \
   "https://${TWINGATE_TENANT}.twingate.com/api/graphql/" \
@@ -114,11 +126,22 @@ GATEWAY_ID=$(curl -s -X POST \
   -H "Content-Type: application/json" \
   -d "$(jq -n \
         --arg address "$GATEWAY_ADDRESS" \
-        --arg rn "$REMOTE_NETWORK_ID" \
-        --arg x509 "$X509_CA_ID" \
-        --arg ssh "$SSH_CA_ID" '{
-    query: "mutation($address: String!, $rn: ID!, $x509: ID!, $ssh: ID!) { gatewayCreate(address: $address, remoteNetworkId: $rn, x509CAId: $x509, sshCAId: $ssh) { ok error entity { id } } }",
-    variables: { address: $address, rn: $rn, x509: $x509, ssh: $ssh }
+        --arg remoteNetworkId "$REMOTE_NETWORK_ID" \
+        --arg x509CAId "$X509_CA_ID" \
+        --arg sshCAId "$SSH_CA_ID" '{
+    query: "mutation($address: String!, $remoteNetworkId: ID!, $x509CAId: ID!, $sshCAId: ID) {
+      gatewayCreate(
+        address: $address,
+        remoteNetworkId: $remoteNetworkId,
+        x509CAId: $x509CAId,
+        sshCAId: $sshCAId
+      ) {
+        ok
+        error
+        entity { id }
+      }
+    }",
+    variables: { address: $address, remoteNetworkId: $remoteNetworkId, x509CAId: $x509CAId, sshCAId: $sshCAId }
   }')" \
   "https://${TWINGATE_TENANT}.twingate.com/api/graphql/" \
   | jq -r '.data.gatewayCreate.entity.id')
@@ -137,10 +160,21 @@ RESOURCE_ID=$(curl -s -X POST \
   -d "$(jq -n \
         --arg name "home-server" \
         --arg address "192.168.1.10" \
-        --arg rn "$REMOTE_NETWORK_ID" \
-        --arg gw "$GATEWAY_ID" '{
-    query: "mutation($name: String!, $address: String!, $rn: ID!, $gw: ID!) { sshResourceCreate(name: $name, address: $address, remoteNetworkId: $rn, gatewayId: $gw) { ok error entity { id } } }",
-    variables: { name: $name, address: $address, rn: $rn, gw: $gw }
+        --arg remoteNetworkId "$REMOTE_NETWORK_ID" \
+        --arg gatewayId "$GATEWAY_ID" '{
+    query: "mutation($name: String!, $address: String!, $remoteNetworkId: ID!, $gatewayId: ID!) {
+      sshResourceCreate(
+        name: $name,
+        address: $address,
+        remoteNetworkId: $remoteNetworkId,
+        gatewayId: $gatewayId
+      ) {
+        ok
+        error
+        entity { id }
+      }
+    }",
+    variables: { name: $name, address: $address, remoteNetworkId: $remoteNetworkId, gatewayId: $gatewayId }
   }')" \
   "https://${TWINGATE_TENANT}.twingate.com/api/graphql/" \
   | jq -r '.data.sshResourceCreate.entity.id')
