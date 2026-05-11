@@ -22,7 +22,7 @@ Before you begin, make sure you have:
 - Create a Remote Network that represents your homelab or environment:
   + Navigate to Network tab > Remote Networks and click the "+ Remote Network" button.
   + Take note of the Remote Network ID from the URL: `https://<network-name>.twingate.com/networks/<remote-network-id>`.
-- Create an API key with `Read, Write, & Provision` permissions:
+- Create an API key with `Read & Write` permissions:
   + Settings > API (or navigate to `https://<network-name>.twingate.com/settings/api`)
   + Save the API key securely. You will not be able to see it again.
 
@@ -44,6 +44,9 @@ export REMOTE_NETWORK_ID="<remote-network-id>"
 > [!TIP]
 > Skip this step if you already have a Connector online for this Remote Network.
 
+> [!IMPORTANT]
+> The Connector must be running version 1.82.0 or later. The Admin Console's "Deploy Connector" command pulls the latest image, so a fresh install is fine. If you're reusing an existing Connector, check its version on the Admin Console's Connectors page and update it if needed.
+
 ## Step 3: Generate the SSH CA
 
 ```bash
@@ -57,12 +60,16 @@ This produces two files:
 
 ## Step 4: Generate the X.509 CA
 
+The certificate must include each SSH server's address and alias as Subject Alternative Names so the Twingate Client accepts the Gateway's TLS cert when connecting through any of them.
+
 ```bash
 openssl ecparam -genkey -name prime256v1 -noout -out tls.key
 openssl req -new -x509 -key tls.key -out tls.crt \
-  -days 3650 -subj "/CN=Twingate Gateway TLS CA"
-chmod 0600 tls.key
+  -days 3650 -subj "/CN=Twingate Gateway TLS CA" \
+  -addext "subjectAltName=DNS:home.int,IP:192.168.1.10"
 ```
+
+For multiple upstreams, append more `DNS:` and `IP:` entries, e.g. `-addext "subjectAltName=DNS:home.int,IP:192.168.1.10,DNS:nas.int,IP:192.168.1.11"`.
 
 This produces `tls.crt` and `tls.key`. The Gateway uses the same self-signed certificate as both its TLS CA (registered with Twingate so the Client trusts the Gateway) and as the cert it serves on the outer TLS connection.
 
@@ -151,7 +158,7 @@ echo "GATEWAY_ID=$GATEWAY_ID"
 
 ## Step 6: Create an SSH resource
 
-Run one mutation per SSH server. `address` is the upstream's IP or hostname without a port.
+Run one mutation per SSH server. `address` is the upstream's IP or hostname without a port. `alias` is the friendly DNS name users will type to connect (e.g. `ssh admin@home.int`). Both must be present in the TLS cert SANs from Step 4.
 
 ```bash
 RESOURCE_ID=$(curl -s -X POST \
@@ -160,12 +167,14 @@ RESOURCE_ID=$(curl -s -X POST \
   -d "$(jq -n \
         --arg name "home-server" \
         --arg address "192.168.1.10" \
+        --arg alias "home.int" \
         --arg remoteNetworkId "$REMOTE_NETWORK_ID" \
         --arg gatewayId "$GATEWAY_ID" '{
-    query: "mutation($name: String!, $address: String!, $remoteNetworkId: ID!, $gatewayId: ID!) {
+    query: "mutation($name: String!, $address: String!, $alias: String, $remoteNetworkId: ID!, $gatewayId: ID!) {
       sshResourceCreate(
         name: $name,
         address: $address,
+        alias: $alias,
         remoteNetworkId: $remoteNetworkId,
         gatewayId: $gatewayId
       ) {
@@ -174,7 +183,7 @@ RESOURCE_ID=$(curl -s -X POST \
         entity { id }
       }
     }",
-    variables: { name: $name, address: $address, remoteNetworkId: $remoteNetworkId, gatewayId: $gatewayId }
+    variables: { name: $name, address: $address, alias: $alias, remoteNetworkId: $remoteNetworkId, gatewayId: $gatewayId }
   }')" \
   "https://${TWINGATE_TENANT}.twingate.com/api/graphql/" \
   | jq -r '.data.sshResourceCreate.entity.id')
@@ -253,10 +262,10 @@ sudo sshd -t && sudo systemctl reload ssh
 
 - In your Twingate Client, you should see the "home-server" resource. Hovering the resource shows a "Sync SSH Configuration" button.
 - Click the button. The Client adds `@cert-authority` entries for the Gateway to your `~/.ssh/known_hosts` file.
-- Connect using the resource address and the configured username:
+- Connect using the resource alias (or address) and the configured username:
 
 ```bash
-ssh admin@192.168.1.10
+ssh admin@home.int
 ```
 
 No key or password is needed. The Gateway issues a short-lived SSH certificate signed by the SSH CA, and the upstream sshd trusts it via `TrustedUserCAKeys`.
