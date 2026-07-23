@@ -3,11 +3,7 @@ This page documents breaking changes between Gateway releases and how to upgrade
 
 # 0.21 to 0.22
 
-This release changes the [Gateway Helm chart](https://github.com/Twingate/gateway/pkgs/container/helmcharts%2Fgateway). The chart no longer annotates the Gateway Service to have the Twingate Operator create a resource on your behalf. Instead, the chart renders Twingate Custom Resources directly (`TwingateGateway`, `TwingateCertificateAuthority`, and an optional `TwingateResource` of type `Kubernetes` for the cluster's API server), which the operator then reconciles to the Twingate backend. The chart is now the source of truth for these objects.
-
-The in-cluster Kubernetes resource is now decoupled from the Gateway itself. In 0.21, the in-cluster `TwingateResource` was created as a side effect of annotating the Gateway Service. In 0.22, it is an independent opt-in: leave `twingateOperator.kubernetesResource.enabled=false` to deploy the Gateway on its own (for example, to front web app resources) without exposing your Kubernetes cluster.
-
-Because each chart release now renders its own `TwingateGateway`, you can run multiple Gateways in a single cluster, each reconciled independently by the operator.
+This release replaces the annotation-based install with Twingate Custom Resources. In 0.21, the [Gateway Helm chart](https://github.com/Twingate/gateway/pkgs/container/helmcharts%2Fgateway) annotated the Gateway Service and the Twingate Operator created resources from those annotations. In 0.22, the chart renders the Custom Resources directly (`TwingateGateway`, `TwingateCertificateAuthority`, and an optional `TwingateResource` of type `Kubernetes` for the cluster's API server) and the operator reconciles them. The chart is now the source of truth, so your `values.yaml` changes accordingly.
 
 > [!IMPORTANT]
 > This migration applies only if you install the Gateway together with the Twingate Operator and enable the in-cluster Kubernetes resource. A standalone Gateway install (without the operator) did not involve adding `twingate.resource.*` annotations, so no changes are needed. This release requires [Twingate Operator](https://github.com/Twingate/kubernetes-operator) v2; upgrade the operator before the Gateway, following the operator's [Migration v1 to v2](https://github.com/Twingate/kubernetes-operator/wiki/Migration-v1-to-v2) guide.
