@@ -7,23 +7,17 @@ This release changes the [Gateway Helm chart](https://github.com/Twingate/gatewa
 
 The in-cluster Kubernetes resource is now decoupled from the Gateway itself. In 0.21, the in-cluster `TwingateResource` was created as a side effect of annotating the Gateway Service. In 0.22, it is an independent opt-in: leave `twingateOperator.kubernetesResource.enabled=false` to deploy the Gateway on its own (for example, to front web app resources) without exposing your Kubernetes cluster.
 
-> [!NOTE]
-> This migration applies if you install the Gateway together with the Twingate Operator and enable the in-cluster Kubernetes resource. A standalone Gateway install (without the operator) did not use `twingate.resource.*`, so no changes are needed.
+Because each chart release now renders its own `TwingateGateway`, you can run multiple Gateways in a single cluster, each reconciled independently by the operator.
 
 > [!IMPORTANT]
-> This release requires [Twingate Operator](https://github.com/Twingate/kubernetes-operator) v2, which provides the `twingate.com/v1beta` CRDs. Upgrade the operator before upgrading the Gateway. See the operator's [Migration v1 to v2](https://github.com/Twingate/kubernetes-operator/wiki/Migration-v1-to-v2) guide for the upgrade steps.
+> This migration applies only if you install the Gateway together with the Twingate Operator and enable the in-cluster Kubernetes resource. A standalone Gateway install (without the operator) did not involve adding `twingate.resource.*` annotations, so no changes are needed. This release requires [Twingate Operator](https://github.com/Twingate/kubernetes-operator) v2; upgrade the operator before the Gateway, following the operator's [Migration v1 to v2](https://github.com/Twingate/kubernetes-operator/wiki/Migration-v1-to-v2) guide.
 
 ## Breaking change
 
-In `values.yaml`, the `twingate.resource.*` values have been removed. Move your configuration to `twingateOperator.gateway.*` and `twingateOperator.kubernetesResource.*`.
+In `values.yaml`, the `twingate.resource.*` values have been removed. Move your configuration to `twingateOperator.gateway.*` and `twingateOperator.kubernetesResource.*`:
 
-| 0.21 | 0.22 |
-| --- | --- |
-| `twingate.resource.enabled` | `twingateOperator.gateway.enabled` plus `twingateOperator.kubernetesResource.enabled` |
-| `twingate.resource.extraAnnotations."resource.twingate.com/name"` | `twingateOperator.kubernetesResource.name` |
-| `twingate.resource.extraAnnotations."resource.twingate.com/alias"` | `twingateOperator.kubernetesResource.alias` |
-
-`twingateOperator.kubernetesResource.enabled=true` requires `twingateOperator.gateway.enabled=true`.
+- `twingate.resource.enabled` splits into two toggles: `twingateOperator.gateway.enabled` renders the Gateway, and `twingateOperator.kubernetesResource.enabled` renders the in-cluster Kubernetes resource. Enabling the Kubernetes resource requires `twingateOperator.gateway.enabled=true`.
+- The `resource.twingate.com/*` annotations under `twingate.resource.extraAnnotations` are replaced by fields under `twingateOperator.kubernetesResource`. Any `TwingateResource` spec field passes through directly, including `name` (formerly the `resource.twingate.com/name` annotation), `alias` (formerly `resource.twingate.com/alias`), and others such as `securityPolicyId`.
 
 ## Update your values
 
