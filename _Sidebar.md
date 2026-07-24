@@ -13,6 +13,11 @@
 - [[Quick Start Guide|SSH-Quick-Start-Guide]]
 - [[Installation|SSH-Installation]]
 
+**Web App**
+- [[Overview|Web-App-Overview]]
+- [[Quick Start Guide|Web-App-Quick-Start-Guide]]
+- [[Installation|Web-App-Installation]]
+
 **Operations**
 - [[Monitoring]]
 - [[Session Recordings]]

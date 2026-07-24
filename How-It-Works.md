@@ -1,14 +1,14 @@
 The Gateway acts as an identity-aware Layer 7 reverse proxy between protocol clients and upstream services, enabling secure access to private infrastructure through Twingate's Zero Trust network. The table below maps generic terms used on this page to their protocol-specific equivalents.
 
-| | Kubernetes | SSH |
-|---|---|---|
-| Protocol client | `kubectl` | `ssh` |
-| Upstream service | Kubernetes API server | SSH server |
-| Client configuration | `~/.kube/config` (context, CA cert) | `~/.ssh/known_hosts` (host CA) |
+| | Kubernetes | SSH | Web App |
+|---|---|---|---|
+| Protocol client | `kubectl` | `ssh` | Web browser, `curl`, etc. |
+| Upstream service | Kubernetes API server | SSH server | Web application |
+| Client configuration | `~/.kube/config` (context, CA cert) | `~/.ssh/known_hosts` (host CA) | |
 
 # Client Configuration
 
-The Twingate Client automatically syncs the protocol client's configuration. This includes the resource address and trust material (e.g., CA certificate) needed to verify the Gateway's identity. The synced configuration contains no credentials - no tokens, private keys, or passwords to rotate or manage. Auto-sync keeps configuration current as resources are added or removed.
+When a protocol needs client configuration, the Twingate Client syncs it automatically. This includes the resource address and trust material (e.g., CA certificate) needed to verify the Gateway's identity. The synced configuration contains no credentials - no tokens, private keys, or passwords to rotate or manage. Auto-sync keeps configuration current as resources are added or removed.
 
 # Connection Flow
 

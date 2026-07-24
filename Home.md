@@ -26,8 +26,12 @@ Secure access to SSH servers with identity propagation, session recording, and s
 - [[Quick Start Guide|SSH-Quick-Start-Guide]]
 - [[Installation|SSH-Installation]]
 
-### Web App *(Coming Soon)*
-Secure access to web applications with identity-aware reverse proxying.
+### Web App
+Secure access to web applications with identity propagation via injected request headers and auditing.
+
+- [[Overview|Web-App-Overview]]
+- [[Quick Start Guide|Web-App-Quick-Start-Guide]]
+- [[Installation|Web-App-Installation]]
 
 ### Database *(Coming Soon)*
 Secure access to databases such as PostgreSQL and MySQL with identity propagation.
