@@ -1,14 +1,9 @@
-This page documents breaking changes between Gateway releases and how to upgrade.
-
-
-# 0.21 to 1.0
-
-This release replaces the annotation-based install with Twingate Custom Resources.
+Gateway 1.0 replaces the annotation-based install with Twingate Custom Resources.
 
 > [!IMPORTANT]
 > Setting `twingateOperator.gateway.enabled=true` requires [Twingate Operator](https://github.com/Twingate/kubernetes-operator) v2, with its CRDs applied. Upgrade the operator before the Gateway, following the operator's [Migration v1 to v2](https://github.com/Twingate/kubernetes-operator/wiki/Migration-v1-to-v2) guide. A standalone install that leaves the value unset renders no Custom Resources and needs no operator.
 >
-> The values migration below applies only if your values set `twingate.resource.*`. Installing the Gateway as a subchart of the Twingate Operator enabled it by default, so subchart installs are affected; a standalone install of the Gateway chart is affected only if you set it yourself, as you would to expose the cluster's API server through one of several Gateways. If you never set it, no values changes are needed.
+> The values migration below applies only if your values set `twingate.resource.*`. The installation guide set it when the Gateway runs as a subchart of the Twingate Operator, so those installs are affected; a standalone install of the Gateway chart is affected only if you set it yourself, as you would to expose the cluster's API server through one of several Gateways. If you never set it, no values changes are needed.
 
 ## What changed
 
@@ -26,7 +21,7 @@ The chart is now the source of truth for what the Gateway registers with Twingat
 In `values.yaml`, the `twingate.resource.*` values have been removed. Move your configuration to `twingateOperator.gateway.*` and `twingateOperator.kubernetesResource.*`:
 
 - `twingate.resource.enabled` splits into two toggles: `twingateOperator.gateway.enabled` renders the Gateway, and `twingateOperator.kubernetesResource.enabled` renders the in-cluster Kubernetes resource.
-- The `resource.twingate.com/*` annotations under `twingate.resource.extraAnnotations` are replaced by fields under `twingateOperator.kubernetesResource`. Any `TwingateResource` spec field passes through directly, including `name` (formerly the `resource.twingate.com/name` annotation), `alias` (formerly `resource.twingate.com/alias`), and others such as `securityPolicyId`.
+- The `resource.twingate.com/*` annotations under `twingate.resource.extraAnnotations` are replaced by fields under `twingateOperator.kubernetesResource`. Any `TwingateResource` spec field passes through directly, including `name` (formerly the `resource.twingate.com/name` annotation), `alias` (formerly `resource.twingate.com/alias`), and others such as `securityPolicyId`. The chart owns `type`, `address` and `gatewayRef`, so setting them there has no effect, and the Remote Network is set with `twingateOperator.remoteNetworkId` rather than under `twingateOperator.kubernetesResource`.
 
 ## Update your values
 
@@ -59,9 +54,9 @@ twingateOperator:
     alias: "my-k8s-cluster.int"
 ```
 
-The in-cluster `TwingateResource` keeps its 0.21 name, `<fullname>-resource`, so existing `TwingateResourceAccess` references continue to resolve after the upgrade. `<fullname>` is the chart's Helm fullname, for example `twop-gateway` when the Gateway is a subchart of an operator release named `twop`.
+The in-cluster `TwingateResource` keeps its 0.21 Kubernetes object name, `<fullname>-resource`, so existing `TwingateResourceAccess` references continue to resolve after the upgrade. `<fullname>` is the chart's Helm fullname, for example `twop-gateway` when the Gateway is a subchart of an operator release named `twop`.
 
-If you never set the `resource.twingate.com/name` annotation, set `twingateOperator.kubernetesResource.name` to `Local Kubernetes Cluster` to keep the resource's current name. That was the default in 0.21; 1.0 defaults to `<fullname> Kubernetes cluster`, so leaving `name` unset renames the resource in the Twingate Admin Console.
+The name the resource shows in the Twingate Admin Console is separate, and it changes if you never set the `resource.twingate.com/name` annotation: 0.21 fell back to the Kubernetes object name, `<fullname>-resource`, while 1.0 defaults to `<fullname> Kubernetes cluster`. Set `twingateOperator.kubernetesResource.name` to keep the old name or to choose your own. This is a display change only, as it is the same resource and it keeps its access.
 
 ### Certificate authority name
 

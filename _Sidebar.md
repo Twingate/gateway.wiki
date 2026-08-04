@@ -25,5 +25,5 @@
 **Development**
 - [[Developers]]
 
-**Reference**
-- [[Migration]]
+**Migration**
+- [[0.21 to 1.0|Migration-0.21-to-1.0]]
