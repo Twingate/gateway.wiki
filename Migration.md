@@ -12,7 +12,7 @@ This release replaces the annotation-based install with Twingate Custom Resource
 
 ## What changed
 
-In 0.21, the [Gateway Helm chart](https://github.com/Twingate/gateway/pkgs/container/helmcharts%2Fgateway) annotated the Gateway `Service` and the operator created a `TwingateResource` from those annotations. The Gateway itself had no Custom Resource.
+In 0.21, the Gateway Helm chart annotated the Gateway `Service` and the operator created a `TwingateResource` from those annotations. The Gateway itself had no Custom Resource.
 
 In 1.0, the chart renders the Custom Resources directly and the operator reconciles them:
 
@@ -68,7 +68,7 @@ If you never set the `resource.twingate.com/name` annotation, set `twingateOpera
 The `TwingateCertificateAuthority` registers a certificate authority with Twingate under a name that has to be unique across your network and is immutable once created. The chart derives it as `<fullname>-ca-<hash>`, hashing the cluster and the release namespace so separate clusters and namespaces do not collide.
 
 > [!IMPORTANT]
-> The hash is read from the cluster while the chart renders, so it is unavailable wherever rendering has no Kubernetes API access, as with [[ArgoCD|Kubernetes-Known-Issues]], `helm template`, or `--dry-run=client`. Rendering fails there, and you have to name the certificate authority yourself.
+> The hash is read from the cluster while the chart renders, so it is unavailable wherever rendering has no Kubernetes API access, as with ArgoCD, `helm template`, or `--dry-run=client`. Rendering fails there, and you have to name the certificate authority yourself.
 
 ```yaml
 twingateOperator:
