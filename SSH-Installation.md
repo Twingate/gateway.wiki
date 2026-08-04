@@ -1,7 +1,7 @@
 For the easiest setup, follow the [[SSH Quick Start Guide|SSH-Quick-Start-Guide]], which uses Terraform to provision the Gateway and an SSH server end to end. This guide is a manual alternative aimed at simple homelab setups, and at readers who want to see how the pieces fit together. It runs the Gateway as a standalone Docker container with Manual CA mode and configures an upstream SSH server to trust it. See [[SSH Overview|SSH-Overview]] for the underlying concepts.
 
 
-# Prerequisites
+## Prerequisites
 
 Before you begin, make sure you have:
 
@@ -14,9 +14,9 @@ Before you begin, make sure you have:
 - `curl`, `jq`, `ssh-keygen`, and `openssl` on the workstation running this guide
 
 
-# Installation
+## Installation
 
-## Step 1: Prepare your Twingate network
+### Step 1: Prepare your Twingate network
 
 - Log in to your Twingate Admin Console at `https://<network-name>.twingate.com`
 - Create a Remote Network that represents your homelab or environment:
@@ -34,7 +34,7 @@ export TWINGATE_API_TOKEN="<api-token>"
 export REMOTE_NETWORK_ID="<remote-network-id>"
 ```
 
-## Step 2: Install a Connector
+### Step 2: Install a Connector
 
 - Open the Remote Network you just created and click "Deploy Connector".
 - Choose the Docker option. The Admin Console generates a `docker run` command that includes the Connector tokens.
@@ -47,7 +47,7 @@ export REMOTE_NETWORK_ID="<remote-network-id>"
 > [!IMPORTANT]
 > The Connector must be running version 1.82.0 or later. The Admin Console's "Deploy Connector" command pulls the latest image, so a fresh install is fine. If you're reusing an existing Connector, check its version on the Admin Console's Connectors page and update it if needed.
 
-## Step 3: Generate the SSH CA
+### Step 3: Generate the SSH CA
 
 ```bash
 ssh-keygen -t ed25519 -f ssh_ca -N "" -C "twingate-gateway-ca"
@@ -58,7 +58,7 @@ This produces two files:
 - `ssh_ca`, the private key used by the Gateway to sign user certificates.
 - `ssh_ca.pub`, the public key registered with Twingate in Step 5 and copied to every upstream SSH server in Step 9.
 
-## Step 4: Generate the X.509 CA
+### Step 4: Generate the X.509 CA
 
 The certificate must include each SSH server's address and alias as Subject Alternative Names so the Twingate Client accepts the Gateway's TLS cert when connecting through any of them.
 
@@ -73,11 +73,11 @@ For multiple upstreams, append more `DNS:` and `IP:` entries, e.g. `-addext "sub
 
 This produces `tls.crt` and `tls.key`. The Gateway uses the same self-signed certificate as both its TLS CA (registered with Twingate so the Client trusts the Gateway) and as the cert it serves on the outer TLS connection.
 
-## Step 5: Register the CAs and Gateway with Twingate
+### Step 5: Register the CAs and Gateway with Twingate
 
 Three GraphQL mutations against `https://${TWINGATE_TENANT}.twingate.com/api/graphql/`. Run them in order. Each saves an ID into a shell variable that the next step uses.
 
-### 5a. Register the SSH CA
+#### 5a. Register the SSH CA
 
 ```bash
 SSH_CA_ID=$(curl -s -X POST \
@@ -99,7 +99,7 @@ SSH_CA_ID=$(curl -s -X POST \
 echo "SSH_CA_ID=$SSH_CA_ID"
 ```
 
-### 5b. Register the X.509 CA
+#### 5b. Register the X.509 CA
 
 ```bash
 X509_CA_ID=$(curl -s -X POST \
@@ -121,7 +121,7 @@ X509_CA_ID=$(curl -s -X POST \
 echo "X509_CA_ID=$X509_CA_ID"
 ```
 
-### 5c. Create the Gateway
+#### 5c. Create the Gateway
 
 `GATEWAY_ADDRESS` is the `IP:PORT` where the Gateway will listen and where the Connector will reach it.
 
@@ -156,7 +156,7 @@ GATEWAY_ID=$(curl -s -X POST \
 echo "GATEWAY_ID=$GATEWAY_ID"
 ```
 
-## Step 6: Create an SSH resource
+### Step 6: Create an SSH resource
 
 Run one mutation per SSH server. `address` is the upstream's IP or hostname without a port. `alias` is the friendly DNS name users will type to connect (e.g. `ssh admin@home.int`). Both must be present in the TLS cert SANs from Step 4.
 
@@ -193,7 +193,7 @@ echo "RESOURCE_ID=$RESOURCE_ID"
 
 After creating the resource, open the Admin Console and assign your user or group to it.
 
-## Step 7: Write the Gateway configuration
+### Step 7: Write the Gateway configuration
 
 Create `gateway-config.yaml`. Replace `<network-name>` with your tenant name. Add one entry under `ssh.upstreams` for each SSH resource you created in Step 6.
 
@@ -220,7 +220,7 @@ ssh:
 
 `ssh.gateway.username` is the Linux account the Gateway logs in as on every upstream. The upstream `address` includes the SSH port.
 
-## Step 8: Run the Gateway
+### Step 8: Run the Gateway
 
 Start the Gateway with Docker:
 
@@ -244,7 +244,7 @@ docker logs twingate-gateway
 > [!TIP]
 > If you prefer not to use Docker, download the latest binary from [GitHub Releases](https://github.com/Twingate/gateway/releases) and run `./gateway start --config ./gateway-config.yaml`. A small systemd unit can wrap this for unattended restart.
 
-## Step 9: Trust the CA on each upstream SSH server
+### Step 9: Trust the CA on each upstream SSH server
 
 On every server listed under `ssh.upstreams`, copy the Gateway's SSH CA public key and tell sshd to trust it:
 
@@ -258,7 +258,7 @@ sudo sshd -t && sudo systemctl reload ssh
 > [!IMPORTANT]
 > The Linux user account matching `ssh.gateway.username` (`admin` in the example above) must already exist on the upstream server.
 
-## Step 10: Connect via the Gateway
+### Step 10: Connect via the Gateway
 
 - In your Twingate Client, you should see the "home-server" resource. Hovering the resource shows a "Sync SSH Configuration" button.
 - Click the button. The Client adds `@cert-authority` entries for the Gateway to your `~/.ssh/known_hosts` file.
@@ -273,7 +273,7 @@ No key or password is needed. The Gateway issues a short-lived SSH certificate s
 Congratulations! You have successfully set up SSH access via the Gateway.
 
 
-# Hardening: upstream host certificates
+## Hardening: upstream host certificates
 
 By default, the Gateway uses Trust-On-First-Use (TOFU) to record each upstream SSH server's host key on the first connection. To eliminate TOFU, sign a host certificate with the same CA so the Gateway can verify the upstream's identity cryptographically.
 

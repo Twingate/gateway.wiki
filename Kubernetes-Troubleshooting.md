@@ -8,9 +8,9 @@ To troubleshoot connection issues with the Gateway:
   + If there are no logs, the `kubectl` command never reached the Gateway. See [Connector fails to connect to the Gateway](#connector-fails-to-connect-to-the-gateway).
 - Check the Kubernetes resource's network events in the Twingate Admin Console.
 
-# Connector fails to connect to the Gateway
+## Connector fails to connect to the Gateway
 
-## Symptoms
+### Symptoms
 
 - When running `kubectl auth whoami`, you get an error message:
 ```
@@ -18,20 +18,20 @@ $ kubectl auth whoami
 E0728 11:28:58.794311   10416 memcache.go:265] "Unhandled Error" err="couldn't get current server API group list: Get \"https://my-k8s-cluster.int/api?timeout=32s\": read tcp 100.96.0.2:51459->100.109.236.181:443: read: connection reset by peer - error from a previous attempt: read tcp 100.96.0.2:51458->100.109.236.181:443: read: connection reset by peer"
 ```
 
-## Diagnosis
+### Diagnosis
 
 - In the Twingate Admin Console, check the Kubernetes resource for network events. If the Connector fails to connect to the Gateway, you should see a "DNS lookup failed" event.
 - There are no logs in the Gateway pod.
 
-## Possible causes
+### Possible causes
 
 - The Gateway is deployed with a `ClusterIP` service (the default configuration), but some Connectors are deployed outside the Kubernetes cluster.
   + With the default `ClusterIP` setup, the Gateway is only accessible to Connectors deployed inside the cluster. If you have a Connector (in the same Remote Network) deployed outside the cluster, you need to use a `LoadBalancer` or `NodePort` service to expose the Gateway.
 - The resource's Gateway address is incorrect or not resolvable by the Connector.
 
-# TLS misconfiguration
+## TLS misconfiguration
 
-## Symptoms
+### Symptoms
 
 - When running `kubectl auth whoami`, you get an error message:
 ```
@@ -42,7 +42,7 @@ E1120 18:17:28.472082   18859 memcache.go:265] "Unhandled Error" err="couldn't g
 - In the Twingate Admin Console, the network event shows success but the duration is less than 1 second.
 - There are no logs in the Gateway pod.
 
-## Diagnosis
+### Diagnosis
 
 - Use `curl` to test the connection to the Kubernetes API server via the Gateway:
   + Test using `kubernetes.default.svc.cluster.local` (the default resource address). This should succeed if you installed the Gateway using the provided Helm chart or Twingate Operator:
@@ -55,7 +55,7 @@ E1120 18:17:28.472082   18859 memcache.go:265] "Unhandled Error" err="couldn't g
     curl -k https://my-k8s-cluster.int -vvv
     ```
 
-## Possible causes
+### Possible causes
 
 - This failure indicates the Twingate Client failed to complete the TLS handshake with the Gateway. Possible reasons:
   + The CA certificate in the Kubernetes resource configuration doesn't match the Gateway's TLS certificate.
@@ -63,16 +63,16 @@ E1120 18:17:28.472082   18859 memcache.go:265] "Unhandled Error" err="couldn't g
 
   If you're using the provided Helm chart, ensure the resource alias is included in the `tls.dnsNames` list in the `values.yaml` file.
 
-# Client configuration
+## Client configuration
 
-## `~/.kube` directory doesn't exist
+### `~/.kube` directory doesn't exist
 
 If the `~/.kube` directory doesn't exist on the machine, the Twingate Client configuration sync will not work.
 
 **Resolution:** Create the `~/.kube` directory. After this, the configuration sync should succeed.
 
 
-## `~/.kube/config` content is not synced on macOS
+### `~/.kube/config` content is not synced on macOS
 
 Check the Twingate Client logs for the following error:
 ```

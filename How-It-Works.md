@@ -6,11 +6,11 @@ The Gateway acts as an identity-aware Layer 7 reverse proxy between protocol cli
 | Upstream service | Kubernetes API server | SSH server | Web application |
 | Client configuration | `~/.kube/config` (context, CA cert) | `~/.ssh/known_hosts` (host CA) | |
 
-# Client Configuration
+## Client Configuration
 
 When a protocol needs client configuration, the Twingate Client syncs it automatically. This includes the resource address and trust material (e.g., CA certificate) needed to verify the Gateway's identity. The synced configuration contains no credentials - no tokens, private keys, or passwords to rotate or manage. Auto-sync keeps configuration current as resources are added or removed.
 
-# Connection Flow
+## Connection Flow
 
 All protocols share the same connection flow up to authentication. After that, the inner connection is protocol-specific. The example below uses Kubernetes.
 
@@ -59,7 +59,7 @@ sequenceDiagram
     Gateway-->>kubectl: Forward response
 ```
 
-## Connection Steps
+### Connection Steps
 
 - **1️⃣ Protocol Client Initiates Connection**: The protocol client opens a TCP connection to the resource address. Traffic flows through Twingate's encrypted tunnel between Client and Connector.
 - **2️⃣ Connector Routes to Gateway**: The Connector recognizes this as a resource with a Gateway and forwards the connection to the Gateway instead of the resource address.
@@ -68,13 +68,13 @@ sequenceDiagram
 - **Inner Connection**: Depending on the protocol, the protocol client may establish an additional secure layer with the Gateway (e.g., TLS for HTTPS, SSH for SSH protocol).
 - **6️⃣ 7️⃣ 8️⃣ 9️⃣ Request Proxying**: The Gateway forwards the request to the upstream service and returns the response to the protocol client.
 
-# Authentication
+## Authentication
 
 The Gateway authenticates the user using the Gateway Access Token (GAT). This token is issued by the Twingate control plane after the user satisfies all security policies of the resource, including MFA, device trust, geo-location, and conditional access policies like JIT. The Twingate Client includes the GAT in its initial request to the Gateway during the outer TLS connection.
 
 After authenticating the user, the Gateway handles authentication to the upstream service on the user's behalf. The mechanism is protocol-specific.
 
-# Connection Security
+## Connection Security
 
 The Gateway terminates TLS for the outer connection between the Twingate Client and the Gateway. The Twingate Client validates the Gateway's TLS certificate using the Gateway's CA certificate. This outer layer is the same for all protocols.
 

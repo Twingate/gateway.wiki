@@ -1,4 +1,4 @@
-# Prerequisites
+## Prerequisites
 
 Before you begin, make sure you have:
 
@@ -9,11 +9,11 @@ Before you begin, make sure you have:
 
 This guide deploys a small demo web app into the cluster so you can see the Gateway inject your Twingate identity as request headers. Once you understand the flow, you can point the Gateway at your own web application instead.
 
-# Installation
+## Installation
 
 The easiest way to install the Gateway is using the [Twingate Kubernetes Operator](https://github.com/Twingate/kubernetes-operator).
 
-## Step 1: Prepare your Twingate network
+### Step 1: Prepare your Twingate network
 
 - Log in to your Twingate Admin console at `https://<network-name>.twingate.com`
 - Create a new Remote Network that represents your environment:
@@ -24,7 +24,7 @@ The easiest way to install the Gateway is using the [Twingate Kubernetes Operato
   + Create a new API key with "Read, Write, & Provision" permissions
   + Save the API key securely - you won't be able to see it again
 
-## Step 2: Install the Operator and Gateway with the Web App proxy enabled
+### Step 2: Install the Operator and Gateway with the Web App proxy enabled
 
 - Create `values.yaml` with the following content. Note that `<network-name>` is the name of your Twingate Network i.e. you access Twingate via `https://<network-name>.twingate.com`.
 
@@ -62,7 +62,7 @@ twop-gateway-857d66957f-8hbzx              1/1     Running   0          55s
 twop-twingate-operator-6f5798f47c-kxnck    1/1     Running   0          55s
 ```
 
-## Step 3: Deploy and expose the demo web app
+### Step 3: Deploy and expose the demo web app
 
 Deploy [`go-httpbin`](https://github.com/mccutchen/go-httpbin), a tiny HTTP request/response service. Its `/headers` endpoint echoes back the request headers it receives, which lets you confirm that the Gateway injects your Twingate identity.
 
@@ -121,7 +121,7 @@ This creates a Service reachable at `httpbin.default.svc.cluster.local:8080`, an
 
 - After a few moments, a resource should be created and visible in Twingate Admin Console. Assign your user or group to the resource.
 
-## Step 4: Install a connector
+### Step 4: Install a connector
 
 The Gateway is now installed but in order for Twingate Client to reach the Gateway, we need to install a Connector.
 
@@ -146,7 +146,7 @@ kubectl apply -f connector.yaml
 
 - After a few moments, a connector should be created and visible in Twingate Admin Console.
 
-## Step 5: Connect to the web app via the Gateway
+### Step 5: Connect to the web app via the Gateway
 
 - Install the latest Twingate Client from the [Twingate website](https://twingate.com/download/).
 

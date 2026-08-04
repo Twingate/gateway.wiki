@@ -1,7 +1,7 @@
 The Gateway needs a Twingate Network and other components (Client and Connector) to function. For a step-by-step setup from scratch, see the [[Quick Start Guide|Web-App-Quick-Start-Guide]]. See [[Overview|Web-App-Overview]] for the underlying concepts.
 
 
-# Installation with Twingate Operator
+## Installation with Twingate Operator
 
 The Gateway Helm Chart is a subchart of the [Twingate Operator Helm Chart](https://github.com/Twingate/kubernetes-operator/pkgs/container/helmcharts%2Ftwingate-operator). Enable the subchart in your `values.yaml` to install the Gateway together with the Operator. Note that `<network-name>` is the name of your Twingate Network i.e. you access Twingate via `https://<network-name>.twingate.com`.
 
@@ -37,13 +37,13 @@ helm upgrade twop oci://ghcr.io/twingate/helmcharts/twingate-operator --install 
 This installs the Gateway with the web app proxy enabled and configures the Operator to reconcile the web app resources you create below.
 
 
-# TLS certificate
+## TLS certificate
 
 The Twingate Client reaches the Gateway over TLS, and the Gateway serves a certificate that the Client validates against the hostname it dials. The chart provisions a self-signed certificate into the `<release>-gateway-tls` Secret (for example `twop-gateway-tls`) and registers its CA with Twingate, so the Client trusts the Gateway without a public CA. The certificate's Subject Alternative Names (SANs) come from `gateway.tls.dnsNames`, and the Client accepts the connection only if the hostname it dials is listed there. Each resource's `alias` and `address` must therefore be covered by a SAN.
 
 This TLS terminates between the Twingate Client and the Gateway. In the browser you still use plain `http://<alias>`; the Client intercepts that request and tunnels it to the Gateway over the TLS connection above.
 
-## Covering multiple web apps with a wildcard
+### Covering multiple web apps with a wildcard
 
 Listing every `alias` and `address` individually means reissuing the certificate each time you add an app. Wildcard SANs cover many hostnames at once, so a single certificate can serve all your web apps. Adopt a shared suffix such as `acme.internal` for your aliases, and cover the cluster-internal addresses with a wildcard:
 
@@ -57,7 +57,7 @@ gateway:
 
 Each web app stays a concrete resource with a concrete `alias` (for example `billing.acme.internal`) and `address` (for example `billing.default.svc.cluster.local`). Both are covered by the wildcards, so adding an app needs no certificate change.
 
-## Wildcard address for a multitenant web app
+### Wildcard address for a multitenant web app
 
 The `alias` users type must be concrete, but a resource's `address` may be a wildcard, letting a single Web App resource reach many upstreams that share a naming pattern:
 
@@ -82,11 +82,11 @@ spec:
 The wildcard `address` must be covered by a matching SAN in `tls.dnsNames` (here, `*.svc.cluster.local`).
 
 
-# Configuring identity headers
+## Configuring identity headers
 
 The Gateway forwards the Twingate user's identity to the upstream application by injecting HTTP request headers. Headers are defined in two places.
 
-## Gateway-wide headers
+### Gateway-wide headers
 
 `webApp.requestHeaders` apply to every web app the Gateway proxies:
 
@@ -110,7 +110,7 @@ Header values support the following identity placeholders:
 - `{{groups}}` - the user's groups, comma-separated
 - `{{clientGeoLatLong}}`, `{{clientGeoCity}}`, `{{clientGeoRegion}}`, `{{clientGeoCountry}}` - client geo attributes
 
-## Per-resource header rewrites
+### Per-resource header rewrites
 
 `requestHeaderRewrites` are configured on an individual resource and apply only to that application, letting it receive a header in the exact form it expects. They are applied after the Gateway-wide headers, so they override a header of the same name.
 
@@ -125,7 +125,7 @@ requestHeaderRewrites:
 You can also manage these rewrites directly on the resource in the Twingate Admin Console or via the Twingate API.
 
 
-# The forwarded token
+## The forwarded token
 
 `{{jwt}}` injects the GAT itself: a JWT signed by Twingate (ES256) whose claims include the username, groups, device geo, and the resource being accessed. The upstream application verifies it against Twingate's public keys published at `https://<network-name>.twingate.com/api/v1/jwk/ec`, checking the issuer, the audience (your network), and the token type (`GAT`). Because the token is signed, the application can trust the identity without a shared secret.
 
@@ -177,7 +177,7 @@ Decoded payload (irrelevant claims are omitted for brevity):
 ```
 
 
-# Creating the Web App resource
+## Creating the Web App resource
 
 Create a `TwingateResource` of type `WebApp`. The operator reconciles it into a Twingate resource bound to the Gateway via `gatewayRef`.
 

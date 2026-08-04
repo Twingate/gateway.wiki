@@ -1,4 +1,4 @@
-# Prerequisites
+## Prerequisites
 
 Before you begin, make sure you have:
 
@@ -9,11 +9,11 @@ Before you begin, make sure you have:
 
 We also recommend viewing a [demo overview](https://youtu.be/kLE9txLo8Kg?si=iUrjzFuILMwnWCVI&t=1038) of the user experience and setup process.
 
-# Installation
+## Installation
 
 The easiest way to install the Gateway for Kubernetes is using the [Twingate Kubernetes Operator](https://github.com/Twingate/kubernetes-operator).
 
-## Step 1: Prepare your Twingate network
+### Step 1: Prepare your Twingate network
 
 - Log in to your Twingate Admin console at `https://<network-name>.twingate.com`
 - Create a new Remote Network that represents your Kubernetes cluster:
@@ -24,7 +24,7 @@ The easiest way to install the Gateway for Kubernetes is using the [Twingate Kub
   + Create a new API key with "Read, Write, & Provision" permissions
   + Save the API key securely - you won't be able to see it again
 
-## Step 2: Install the Twingate Kubernetes Operator and the Gateway using Helm
+### Step 2: Install the Twingate Kubernetes Operator and the Gateway using Helm
 
 - Create `values.yaml` with the following content:
 
@@ -73,7 +73,7 @@ twop-gateway-resource   UmVzb3VyY2U6Mjk2OTI1Mw==   My Kubernetes Cluster   kuber
 
 - When a user connects to the Resource, Twingate forwards their authenticated identity to the Kubernetes cluster. As a result, you will need to configure Kubernetes RBAC using [`ClusterRoleBindings` or `RoleBindings`](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) to authorize user actions based on this identity.
 
-## Step 3: Install a connector
+### Step 3: Install a connector
 
 The Gateway is now installed but in order for Twingate Client to reach the Gateway, we need to install a Connector.
 

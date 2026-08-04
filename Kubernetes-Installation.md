@@ -1,7 +1,7 @@
 The Gateway needs a Twingate Network and other components (Client and Connector) to function. For a step-by-step setup from scratch, see the [[Quick Start Guide|Kubernetes-Quick-Start-Guide]].
 
 
-# Deployment Options
+## Deployment Options
 
 The Gateway can be deployed in several configurations, depending on your network architecture and security requirements:
 
@@ -15,7 +15,7 @@ The Gateway can be deployed in several configurations, depending on your network
 3. **Connector and Gateway Outside Cluster (Advanced)** - While technically possible for specialized use cases, this configuration requires more manual configuration that is not covered in this guide. Please reach out to [Twingate Support](https://twingate.com/support) for assistance!
 
 
-# Installation with Twingate Operator
+## Installation with Twingate Operator
 
 The Gateway Helm Chart is a subchart of the [Twingate Operator Helm Chart](https://github.com/Twingate/kubernetes-operator/pkgs/container/helmcharts%2Ftwingate-operator). You can install the Gateway together with the Twingate Operator by enabling the subchart in the `values.yaml` file. Note that `<network-name>` is the name of your Twingate Network i.e. you access Twingate via `https://<network-name>.twingate.com`.
 
@@ -56,7 +56,7 @@ After a few moments, a resource should be created and visible in Twingate Admin 
 Assign your user or group to the resource.
 
 
-# Installation using Helm
+## Installation using Helm
 
 The Gateway Helm Chart is hosted on [Github Container registry](https://github.com/Twingate/gateway/pkgs/container/helmcharts%2Fgateway).
 
@@ -119,7 +119,7 @@ In Admin Console, create a new resource with the following details. This resourc
 Assign your user or group to the resource.
 
 
-# Support Twingate Connector outside the Kubernetes Cluster
+## Support Twingate Connector outside the Kubernetes Cluster
 
 By default, the Gateway is exposed via a [ClusterIP](https://kubernetes.io/docs/concepts/services-networking/service/#type-clusterip) service. When the Connector is outside the cluster, you can use a [LoadBalancer](https://kubernetes.io/docs/concepts/services-networking/service/#loadbalancer) service to expose the Gateway outside the cluster.
 
