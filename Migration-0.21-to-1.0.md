@@ -54,13 +54,13 @@ twingateOperator:
     alias: "my-k8s-cluster.int"
 ```
 
-The in-cluster `TwingateResource` keeps its 0.21 Kubernetes object name, `<fullname>-resource`, so existing `TwingateResourceAccess` references continue to resolve after the upgrade. `<fullname>` is the chart's Helm fullname, for example `twop-gateway` when the Gateway is a subchart of an operator release named `twop`.
+The in-cluster `TwingateResource` keeps its 0.21 Kubernetes object name, `<release>-resource`, so existing `TwingateResourceAccess` references continue to resolve after the upgrade.
 
-The name the resource shows in the Twingate Admin Console is separate, and it changes if you never set the `resource.twingate.com/name` annotation: 0.21 fell back to the Kubernetes object name, `<fullname>-resource`, while 1.0 defaults to `<fullname> Kubernetes cluster`. Set `twingateOperator.kubernetesResource.name` to keep the old name or to choose your own. This is a display change only, as it is the same resource and it keeps its access.
+The name the resource shows in the Twingate Admin Console is separate, and it changes if you never set the `resource.twingate.com/name` annotation: 0.21 fell back to the Kubernetes object name, `<release>-resource`, while 1.0 defaults to `<release> Kubernetes cluster`. Set `twingateOperator.kubernetesResource.name` to keep the old name or to choose your own. This is a display change only, as it is the same resource and it keeps its access.
 
 ### Certificate authority name
 
-The `TwingateCertificateAuthority` registers a certificate authority with Twingate under a name that has to be unique across your network and is immutable once created. The chart derives it as `<fullname>-ca-<hash>`, hashing the cluster and the release namespace so separate clusters and namespaces do not collide.
+The `TwingateCertificateAuthority` registers a certificate authority with Twingate under a name that has to be unique across your network and is immutable once created. The chart derives it as `<release>-ca-<hash>`, hashing the cluster and the release namespace so separate clusters and namespaces do not collide.
 
 > [!IMPORTANT]
 > The hash is read from the cluster while the chart renders, so it is unavailable wherever rendering has no Kubernetes API access, as with ArgoCD, `helm template`, or `--dry-run=client`. Rendering fails there, and you have to name the certificate authority yourself.
