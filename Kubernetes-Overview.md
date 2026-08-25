@@ -31,6 +31,8 @@ Special groups:
 - `twingate:authenticated`: All entities authenticated by Twingate
 - `twingate:service-accounts`: All service accounts authenticated by Twingate
 
+These groups are only meaningful for Kubernetes RBAC, so they are forwarded only for Kubernetes resources. A GAT issued for an SSH or web app resource carries only the groups that grant access to that resource.
+
 ## Audit
 
 The Gateway logs all API requests and interactive sessions (e.g. `kubectl exec`), which can be forwarded to a storage system. See [[Session Recordings]] for collection and storage options.

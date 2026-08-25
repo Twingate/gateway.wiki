@@ -124,7 +124,7 @@ my-connector   Q29ubmVjdG9yOjU0NzQ0MQ==   indigo-spoonbill   10s
 $ kubectl --context twingate-my-kubernetes-cluster auth whoami
 ATTRIBUTE   VALUE
 Username    minhtu@twingate.com
-Groups      [Everyone system:authenticated]
+Groups      [Everyone twingate:authenticated system:authenticated]
 ```
 
 Congratulations! You have successfully set up Kubernetes access via the Gateway.
