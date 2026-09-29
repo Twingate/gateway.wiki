@@ -2,16 +2,16 @@
 
 The Twingate Client reaches the Gateway over TLS. The Gateway serves a certificate, and the Client validates it against the hostname it dials. Some protocol clients, such as an HTTPS client, also establish a second TLS session with the Gateway inside that connection. See [[How It Works]] for how the two layers fit together.
 
-The Gateway serves the TLS certificates from one or both of these sources:
+The Gateway serves the TLS certificates from one or both of these configurations:
 
 - **Static certificates**: a certificate that the Gateway loads when it starts. The Helm chart can generate one for you, or you can provide your own.
 - **On-demand certificates**: a certificate that a Certificate Authority (CA) issuer signs for the Gateway during the TLS handshake, one for each new server name (SNI). The issuer can be a local CA or a third-party issuers like Vault or Google Cloud Private CA.
 
 ### Using on-demand certificates
 
-On-demand certificates are best suited to cases where you do not know all the domain names in advance, because the issuer signs a certificate for each SNI as clients connect. Each certificate covers only the SNI of the handshake that requested it, so a resource reached by both its address and its alias gets one certificate for each name.
+On-demand certificates are best suited to cases where you do not know all the domain names in advance. As such, you can let the issuer signs a certificate for each SNI as clients connect. The issued certificate covers only the SNI of the handshake, so a resource reached by both its address and its alias gets one certificate for each name.
 
-When a handshake arrives for an SNI that has no cached certificate, the Gateway holds the handshake while the issuer signs a new certificate. The duration that the handshake takes depends on the issuer: the local issuer signs inside the Gateway, while third-party issuers like Vault and Google Cloud Private CA add a network round trip. The subsequent handshakes for the same SNI are faster because they reuse the cached certificate. If the issuer fails to sign, the handshake fails.
+When a handshake arrives for an SNI that has no cached certificate, the Gateway holds the handshake while the issuer signs a new certificate. The delay may take a few seconds and depends on the issuer: the local issuer signs inside the Gateway, while third-party issuers may add a network round trip. The subsequent handshakes for the same SNI are faster because they reuse the cached certificate. If the issuer fails to sign, the handshake fails.
 
 The Gateway does not renew certificates in the background. Once a cached certificate is within 5 minutes of expiring, the next handshake for that SNI replaces it with a new certificate, so clients never receive an expired one.
 
@@ -19,7 +19,7 @@ The Gateway does not renew certificates in the background. Once a cached certifi
 
 You can configure static and on-demand certificates together. For each handshake, the Gateway picks a certificate in the following order:
 
-1. It checks the static certificates in the order they are listed, and serves the first one that is valid for the SNI. With the Helm chart, the auto-generated certificate comes first, followed by the entries of `tls.certificates.secrets` in order.
+1. Match the static certificates in the order they are listed, and serves the first one that is valid for the SNI. The auto-generated certificate comes first, followed by the entries of `tls.certificates.secrets` in order.
 1. If no static certificate matches and on-demand certificates are configured, it serves the cached on-demand certificate for the SNI, or the issuer sign a new one and caches it.
 1. If no static certificate matches and on-demand certificates are not configured, it serves the first static certificate.
 
@@ -31,7 +31,7 @@ This section describes how to configure static and on-demand certificates throug
 
 The Gateway needs a Twingate Network and the other Twingate components (Client and Connector) to work. Check out the [Quick Start Guide](Web-App-Quick-Start-Guide) to set things up first. 
 
-The examples below install the Gateway through the [Twingate Kubernetes Operator](https://github.com/Twingate/kubernetes-operator) Helm chart, which installs the Gateway as a subchart under the `gateway` key. The TLS settings apply to every protocol the Gateway serves, so you can add the values from each example to the `values.yaml` of your Kubernetes, SSH, or Web App setup, then install or upgrade the release:
+The examples below install the Gateway through the [Twingate Kubernetes Operator](https://github.com/Twingate/kubernetes-operator) Helm chart, which installs the Gateway as a subchart. The TLS settings apply to every protocol the Gateway supports, so you can add the values from each example to the `values.yaml` of your Kubernetes, SSH, or Web App setup, then upgrade the release:
 
 ```bash
 helm upgrade twop oci://ghcr.io/twingate/helmcharts/twingate-operator --install --wait -f ./values.yaml
@@ -50,9 +50,15 @@ gateway:
         dnsNames:
           - internal.default.svc.cluster.local
           - app.int
+          # Wildcard name work too
+          - "*.default.svc.cluster.local"   # addresses such as billing.default.svc.cluster.local
+          - "*.acme.int"                    # aliases such as billing.acme.int
         ipAddresses:
           - 10.0.0.1
 ```
+
+> [!NOTE]
+> A wildcard name covers any name that has exactly one label in place of the `*`. The `*` stands for exactly one label: `*.svc.cluster.local` does not cover `billing.default.svc.cluster.local`, and `*.acme.int` does not cover `acme.int` itself.
 
 To use your own certificate, add an entry to `secrets` with either the name of the Secret that holds it or the certificate content:
 
@@ -62,27 +68,10 @@ gateway:
     certificates:
       secrets:
         - name: "tls-secret"
-        -  cert: "<certificate PEM>"
-           key: "<private key PEM>"
-           ca: "<CA certificate PEM>"
+        - cert: "<certificate PEM>"
+          key: "<private key PEM>"
+          ca: "<CA certificate PEM>"
 ```
-
-#### Covering multiple resources with a wildcard
-
-Listing every address and alias means updating the certificate each time you add a resource. A wildcard name matches any name that has a single label in place of the `*`, so one certificate can serve many resources. Give your aliases a shared suffix, such as `acme.int`, and add a wildcard for the addresses in each namespace:
-
-```yaml
-gateway:
-  tls:
-    certificates:
-      autoGenerated:
-        enabled: true
-        dnsNames:
-          - "*.acme.int"                    # aliases such as billing.acme.int
-          - "*.default.svc.cluster.local"   # addresses such as billing.default.svc.cluster.local
-```
-
-The `*` stands for exactly one label: `*.svc.cluster.local` does not cover `billing.default.svc.cluster.local`, and `*.acme.int` does not cover `acme.int` itself.
 
 ### On-demand certificates
 
@@ -111,10 +100,8 @@ The Gateway signs certificates itself, with a CA certificate and private key tha
          enabled: true
          issuer:
            local:
-             certificate: |
-               <the content of ca.crt>
-             privateKey: |
-               <the content of ca.key>
+             certificate: "<certificate PEM>"
+             privateKey: "<private key PEM>"
    ```
 
 > [!NOTE]
@@ -146,7 +133,7 @@ The PKI secrets engine of HashiCorp Vault signs the on-demand certificates. The 
      max_ttl=72h
    ```
 
-1. Create an AppRole for the Gateway to authenticate with. Keep the role ID and secret ID that the last two commands print, because you add them to the Helm chart values in step 6:
+1. Create an AppRole for the Gateway to authenticate with. Keep the role ID and secret ID that the last two commands print for use later:
 
    ```bash
    vault auth enable approle
@@ -166,13 +153,13 @@ The PKI secrets engine of HashiCorp Vault signs the on-demand certificates. The 
    vault write auth/approle/role/gateway token_policies=gateway-tls
    ```
 
-1. Fetch the root CA certificate to register with Twingate. Keep the output, because you add it to the Helm chart values in step 6:
+1. Fetch the root CA certificate to register with Twingate. Keep the output for use later:
 
    ```bash
    vault read -field=certificate pki/cert/ca
    ```
 
-1. Configure the Helm chart values with the role ID and secret ID from step 3, and the CA certificate from step 5:
+1. Configure the Helm chart values with the role ID and secret ID, and the CA certificate:
 
    ```yaml
    gateway:
@@ -192,15 +179,15 @@ The PKI secrets engine of HashiCorp Vault signs the on-demand certificates. The 
              address: https://vault.acme.int:8200
              auth:
                appRole:
-                 roleId: <role id>
-                 secretId: <secret id>
+                 roleId: <role id from step 3>
+                 secretId: <secret id from step 3>
              role: gateway-tls
    ```
 
    An inline `secretId` is for development and testing only. In production, store the secret ID in an existing Secret under the key `secretId`, and set `secretIdSecretName` to the name of that Secret instead of setting `secretId`.
 
 > [!NOTE]
-> The Gateway sends `exclude_cn_from_sans=true` with every signing request, so Vault does not copy the subject common name into the SANs of the issued certificate. The Gateway rejects an issued certificate whose SANs differ from the ones it requested.
+> The Gateway sends [`exclude_cn_from_sans=true`](https://developer.hashicorp.com/vault/api-docs/secret/pki#exclude_cn_from_sans-1) with every signing request, so Vault does not copy the subject common name into the SANs of the issued certificate. The Gateway rejects an issued certificate whose SANs differ from the ones it requested.
 
 ### Google Cloud Private CA issuer
 
@@ -214,7 +201,7 @@ A CA pool in Google Cloud Certificate Authority Service signs the on-demand cert
    gcloud privateca pools get-ca-certs <ca pool id> --project <project id> --location <location>
    ```
 
-1. Configure the Helm chart values with the CA certificate from step 2. The Google Cloud Private CA issuer requires a subject common name, so set `tls.automation.certificate.commonName`:
+1. Configure the Helm chart values with the CA certificate. The Google Cloud Private CA issuer requires a subject common name, so set `tls.automation.certificate.commonName`:
 
    ```yaml
    gateway:
