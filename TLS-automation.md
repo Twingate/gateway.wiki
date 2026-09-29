@@ -5,11 +5,11 @@ The Twingate Client reaches the Gateway over TLS. The Gateway serves a certifica
 The Gateway serves the TLS certificates from one or both of these configurations:
 
 - **Static certificates**: a certificate that the Gateway loads when it starts. The Helm chart can generate one for you, or you can provide your own.
-- **On-demand certificates**: a certificate that a Certificate Authority (CA) issuer signs for the Gateway during the TLS handshake, one for each new server name (SNI). The issuer can be a local CA or a third-party issuers like Vault or Google Cloud Private CA.
+- **On-demand certificates**: a certificate that a Certificate Authority (CA) issuer signs for the Gateway during the TLS handshake, one for each new server name (SNI). The issuer can be a local CA or a third-party issuers such as Vault or Google Cloud Private CA.
 
 ### Using on-demand certificates
 
-On-demand certificates are best suited to cases where you do not know all the domain names in advance. As such, you can let the issuer signs a certificate for each SNI as clients connect. The issued certificate covers only the SNI of the handshake, so a resource reached by both its address and its alias gets one certificate for each name.
+On-demand certificates are best suited to cases where you do not know all the domain names in advance. As such, you can let the issuer sign a certificate for each SNI as clients connect. The issued certificate covers only the SNI of the handshake, so a resource reached by both its address and its alias gets one certificate for each name.
 
 When a handshake arrives for an SNI that has no cached certificate, the Gateway holds the handshake while the issuer signs a new certificate. The delay may take a few seconds and depends on the issuer: the local issuer signs inside the Gateway, while third-party issuers may add a network round trip. The subsequent handshakes for the same SNI are faster because they reuse the cached certificate. If the issuer fails to sign, the handshake fails.
 
@@ -19,8 +19,8 @@ The Gateway does not renew certificates in the background. Once a cached certifi
 
 You can configure static and on-demand certificates together. For each handshake, the Gateway picks a certificate in the following order:
 
-1. Match the static certificates in the order they are listed, and serves the first one that is valid for the SNI. The auto-generated certificate comes first, followed by the entries of `tls.certificates.secrets` in order.
-1. If no static certificate matches and on-demand certificates are configured, it serves the cached on-demand certificate for the SNI, or the issuer sign a new one and caches it.
+1. It matches the static certificates in the order they are listed, and serves the first one that is valid for the SNI. The auto-generated certificate comes first, followed by the entries of `tls.certificates.secrets` in order.
+1. If no static certificate matches and on-demand certificates are configured, it serves the cached on-demand certificate for the SNI, or let the issuer sign a new one.
 1. If no static certificate matches and on-demand certificates are not configured, it serves the first static certificate.
 
 ## Configuration
@@ -50,7 +50,7 @@ gateway:
         dnsNames:
           - internal.default.svc.cluster.local
           - app.int
-          # Wildcard name work too
+          # Wildcard names work too
           - "*.default.svc.cluster.local"   # addresses such as billing.default.svc.cluster.local
           - "*.acme.int"                    # aliases such as billing.acme.int
         ipAddresses:
@@ -58,7 +58,7 @@ gateway:
 ```
 
 > [!NOTE]
-> A wildcard name covers any name that has exactly one label in place of the `*`. The `*` stands for exactly one label: `*.svc.cluster.local` does not cover `billing.default.svc.cluster.local`, and `*.acme.int` does not cover `acme.int` itself.
+> A wildcard name covers any name that has exactly one label in place of the `*`: `*.svc.cluster.local` does not cover `billing.default.svc.cluster.local`, and `*.acme.int` does not cover `acme.int` itself.
 
 To use your own certificate, add an entry to `secrets` with either the name of the Secret that holds it or the certificate content:
 
