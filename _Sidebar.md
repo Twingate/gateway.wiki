@@ -1,5 +1,6 @@
 **[[Home]]**
 - [[How It Works]]
+- [[TLS|TLS-automation]]
 
 **Kubernetes**
 - [[Overview|Kubernetes-Overview]]
@@ -27,3 +28,4 @@
 
 **Migration**
 - [[0.21 to 1.0|Migration-0.21-to-1.0]]
+- [[1.0 to 2.0|Migration-1.0-to-2.0]]
