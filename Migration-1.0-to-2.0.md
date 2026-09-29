@@ -66,7 +66,7 @@ tls:
 </td>
 </tr>
 <tr>
-<td>The chart generates a self-signed certificate.</td>
+<td>Helm chart generates a self-signed certificate.</td>
 <td>
 
 ```yaml
@@ -124,7 +124,7 @@ tls:
 
 #### Self-signed certificates are reissued on upgrade
 
-If the chart generates your certificate, upgrading to 2.0 replaces it and the CA that signed it, even when the names it covers are unchanged. Anything that pinned the old CA has to trust the new one. 
+If Helm chart generates your certificate, upgrading to 2.0 replaces it and the CA that signed it, even when the names it covers are unchanged. Anything that pinned the old CA has to trust the new one. 
 
 A cert-manager certificate is reissued only if the change above alters the names it covers.
 
