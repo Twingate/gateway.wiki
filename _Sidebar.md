@@ -1,6 +1,6 @@
 **[[Home]]**
 - [[How It Works]]
-- [[TLS|TLS-automation]]
+- [[TLS Automation|TLS-automation]]
 
 **Kubernetes**
 - [[Overview|Kubernetes-Overview]]
