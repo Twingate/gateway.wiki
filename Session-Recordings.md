@@ -1,4 +1,4 @@
-The Gateway records interactive sessions (e.g., `kubectl exec`, SSH shell) in [Asciicast v2 format](https://docs.asciinema.org/manual/asciicast/v2/) (playable with the [Twingate session player](https://www.twingate.com/sessionplayer) or `asciinema play`) and emits them as structured JSON audit logs to stderr. Each log entry has `logger: "gateway.audit"` and contains the recording content in the `asciicast` field, with an `asciicast_sequence_num` that increments on each flush (long sessions produce multiple entries). Since recordings are just structured logs on stderr, they can be routed to any storage backend using standard log pipelines (Vector, Fluentd, Fluent Bit, etc.).
+The Gateway records interactive sessions (e.g., `kubectl exec`, SSH shell) in [Asciicast v2 format](https://docs.asciinema.org/manual/asciicast/v2/) (playable with the [Twingate session player](https://www.twingate.com/sessionplayer) or `asciinema play`) and emits them as structured JSON audit logs to stderr. Each log entry has `logger: "session_recording"` and contains the recording content in the `asciicast` field, with an `asciicast_sequence_num` that increments on each flush (long sessions produce multiple entries). Since recordings are just structured logs on stderr, they can be routed to any storage backend using standard log pipelines (Vector, Fluentd, Fluent Bit, etc.).
 
 ## Example: Use Vector to Sync Recordings to GCS
 
@@ -62,7 +62,7 @@ customConfig:
         if parsed_json == null {
           abort
         }
-        if parsed_json.logger != "gateway.audit" {
+        if parsed_json.logger != "session_recording" {
           abort
         }
         . = parsed_json
