@@ -18,6 +18,7 @@
 - [[Overview|Web-App-Overview]]
 - [[Quick Start Guide|Web-App-Quick-Start-Guide]]
 - [[Installation|Web-App-Installation]]
+- [[Integration Spec for Coding Agents|Web-App-Integration-Spec]]
 
 **Operations**
 - [[Monitoring]]
