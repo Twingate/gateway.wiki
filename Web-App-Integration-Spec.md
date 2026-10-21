@@ -4,8 +4,8 @@
 > from your admins" table before you share it with vibecoders in your org.** Before an app goes
 > live, give it its own Twingate Resource with a specific address (not a shared wildcard),
 > make sure only the Twingate Gateway can reach it inside the cluster (for example with a
-> NetworkPolicy), and allow it outbound HTTPS to `<network>.twingate.com` for Twingate's public
-> signing keys.
+> NetworkPolicy), and allow it outbound HTTPS to your Twingate address (for example
+> `acme.us1.twingate.com`) for Twingate's public signing keys.
 
 *From your Twingate admins (IT, security or platform team), for anyone building an internal app.
 Give this whole page to your coding agent along with a sentence about who should be able to do
@@ -38,11 +38,14 @@ blank, or contains `<` or `>`, **refuse to start**, and ask your admins for the 
 
 | Setting | Value |
 |---|---|
-| `TWINGATE_JWKS_URL` | `https://<network>.twingate.com/api/v1/jwk/ec` |
+| `TWINGATE_JWKS_URL` | `https://<your Twingate address>/api/v1/jwk/ec` |
 | `TWINGATE_AUDIENCE` | `<network>` |
 | `TWINGATE_RESOURCE_ADDRESS` | `<resource address>`: this app's address in Twingate, exactly as configured. If the app is published through more than one Twingate Resource, list each address, separated by commas |
 
-`<network>` is your company's Twingate network name: the `acme` in `https://acme.twingate.com`.
+`<your Twingate address>` is the address you see when you sign in to the Twingate Admin Console,
+exactly as shown, including any regional part (for example `acme.us1.twingate.com`). Don't shorten
+it: the short form can redirect, and some JWT libraries refuse to follow redirects. `<network>` is
+just the network name, the `acme` in that address.
 
 ## Hosting and sharing
 
