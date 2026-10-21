@@ -1,10 +1,10 @@
 > [!IMPORTANT]
-> **Admins: this is a natural language spec that tells AI coding agents how to validate JWTs
-> from the Twingate Gateway in vibe-coded web apps. Copy this page and fill in the "Settings 
+> **Admins: this is a natural-language spec that tells AI coding agents how to validate JWTs
+> from the Twingate Gateway in vibe-coded web apps. Copy this page and fill in the "Settings
 > from your admins" table before you share it with vibecoders in your org.** Before an app goes
-> live, give it its own Twingate Resource with a specific address (not a shared wildcard), 
-> make sure only the Twingate Gateway can reach it inside the cluster (for example with a 
-> NetworkPolicy), and allow it outbound HTTPS to `<network>.twingate.com` for Twingate's public 
+> live, give it its own Twingate Resource with a specific address (not a shared wildcard),
+> make sure only the Twingate Gateway can reach it inside the cluster (for example with a
+> NetworkPolicy), and allow it outbound HTTPS to `<network>.twingate.com` for Twingate's public
 > signing keys.
 
 *From your Twingate admins (IT, security or platform team), for anyone building an internal app.
