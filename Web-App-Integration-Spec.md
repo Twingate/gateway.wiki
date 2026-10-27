@@ -20,15 +20,23 @@ is to verify that token on every request and use it.
 ## The rules
 
 - **Verify the Twingate token on every request, in one app-wide check.** No route, file or
-  connection is reachable without it, except `GET /healthz`.
+  connection is reachable without it, except `GET /healthz` and any endpoints your admins approve.
 - **There is no off switch.** No flag, environment variable, dev mode or fallback that skips or
   weakens verification. Never use the token's claims before verifying it, even when the signing
-  keys can't be fetched (reading its header to pick a key is fine).
+  keys can't be fetched. (Reading its `kid` to choose among the keys from `TWINGATE_JWKS_URL` is
+  fine; never take a key or key URL from the token itself, such as `jku`, `x5u` or `jwk`.)
 - **Don't build a login.** No sign-in page, passwords, sessions, OAuth or SSO setup. The app needs
-  no secrets.
-- **Never trust the `X-Twingate-*` headers** for anything but display. Only the verified token
-  counts.
-- **Never log, store, display or forward the token** or the `Authorization` header.
+  no authentication secrets.
+- **Never trust any request header for identity or decisions**, whatever its name
+  (`X-Twingate-User` included). Only the verified token counts. The Gateway overwrites only the
+  headers your admins configure it to set; any other header comes from the browser.
+- **Never log, store or display the token** or the `Authorization` header.
+- **Only forward the token to backend services that are part of this app** (deployed and owned
+  together with it), never to any other API, even inside your company. Those services must verify
+  it exactly as this page describes, with this app's `TWINGATE_AUDIENCE` and
+  `TWINGATE_RESOURCE_ADDRESS`: an API that accepts the token without those checks is access your
+  admins can't see or control. If another team's API needs to know who the user is, ask your
+  admins.
 - **Never make the app reachable except through Twingate** (see Hosting below).
 
 ## Settings from your admins
@@ -64,21 +72,26 @@ Every request arrives with a header:
 Authorization: Bearer <token>
 ```
 
-The token is a JWT signed by Twingate. The browser never sees it: the Gateway adds it on the way
-to your server, so all of this happens in server code. If the app has no server code of its own
-(a static single-page app, or a front end from an app builder), add a small server that serves
-the built files and does this check.
+The app needs only this header. If it needs any other header from the Gateway, ask your admins to
+configure it. The token is a JWT signed by Twingate. The browser never sees it: the Gateway adds it
+on the way to your server, so all of this happens in server code. If the app has no server code of
+its own (a static single-page app, or a front end from an app builder), add a small server that
+serves the built files and does this check.
 
 ### One check, before routing
 
-Put the verification in a single app-wide layer that runs before
-any route, not in per-route checks. It must cover every path and method, including static files,
-framework built-ins (for example FastAPI's `/docs` and `/openapi.json`), and paths that don't
-exist (they get `401`, not `404`). It must also cover WebSocket and server-sent-event connections:
-verify the token on the upgrade or opening request, and close the connection (WebSocket close
-code `1008`) once the token's `exp` passes. In many frameworks these don't go through the normal
-middleware: see the Library notes. The only exemption is `GET /healthz`, matched exactly, which
-returns `ok` and nothing else.
+Verify the token in one app-wide layer that runs before any route, so no route can forget it. Then
+check groups per route or per action as the app needs. The verification must cover every path and
+method, including static files, framework built-ins (for example FastAPI's `/docs` and
+`/openapi.json`), and paths that don't exist (they get `401`, not `404`). It must also cover
+WebSocket and server-sent-event connections: verify the token on the upgrade or opening request,
+and close the connection (WebSocket close code `1008`) once the token's `exp` passes. In many
+frameworks these don't go through the normal middleware: see the Library notes.
+
+The default exemption is `GET /healthz`, matched exactly, which returns `ok` and nothing else. If
+the app needs other endpoints without the token check (a readiness check, or a route another
+internal service calls), ask your admins first. Add only the ones they approve, match each exactly,
+and never return user data or anything sensitive from them.
 
 ### How to verify
 
@@ -116,7 +129,8 @@ write the cryptography yourself.
 
 ## Who's calling: `/me`
 
-Expose `GET /me`, behind the same check as everything else. It returns exactly
+Expose `GET /me`, behind the same check as everything else: it lets your admins confirm the
+integration works, through Twingate, without reading the code. It returns exactly
 `{"email": <user.email>, "groups": <user.groups>}` as `application/json`. Nothing else, never raw
 claims, never the token. Register it ahead of any catch-all or single-page-app fallback route. If
 the app already uses `/me`, use `/_twingate/me` and tell your admins.
