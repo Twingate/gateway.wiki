@@ -129,8 +129,9 @@ write the cryptography yourself.
 
 ## Who's calling: `/me`
 
-Expose `GET /me`, behind the same check as everything else: it lets your admins confirm the
-integration works, through Twingate, without reading the code. It returns exactly
+Expose `GET /me`, behind the same check as everything else. It shows the app reads the user from
+the verified token, whatever its interface looks like, and your admins can use it to check the
+integration through Twingate. It returns exactly
 `{"email": <user.email>, "groups": <user.groups>}` as `application/json`. Nothing else, never raw
 claims, never the token. Register it ahead of any catch-all or single-page-app fallback route. If
 the app already uses `/me`, use `/_twingate/me` and tell your admins.
