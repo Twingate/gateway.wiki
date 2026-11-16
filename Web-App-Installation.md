@@ -215,4 +215,4 @@ kubectl apply -f resource.yaml
 
 After a few moments, a resource should be created and visible in Twingate Admin Console. Assign your user or group to the resource.
 
-Instead of a standalone `TwingateResource`, you can annotate the application's Service and let the operator create the resource for you. Set the ports with the `resource.twingate.com/downstreamPort` and `resource.twingate.com/upstreamPort` annotations; `upstreamPort` defaults to the Service's port when it exposes a single one. See the operator's [Annotating a Service](https://github.com/Twingate/kubernetes-operator/wiki/Guide-Identity-Firewall#annotating-a-service) guide for the full list.
+Instead of a standalone `TwingateResource`, you can annotate the application's Service and let the operator create the resource for you. Set the ports with the `resource.twingate.com/downstreamPort` and `resource.twingate.com/upstreamPort` annotations; `upstreamPort` defaults to the Service's port when it exposes a single one. See the operator's [Annotating a Service](https://github.com/Twingate/kubernetes-operator/wiki/Privileged-Access-Management-User-Guide#annotating-a-service) guide for the full list.

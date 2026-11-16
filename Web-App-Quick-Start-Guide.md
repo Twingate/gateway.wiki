@@ -66,7 +66,7 @@ twop-twingate-operator-6f5798f47c-kxnck    1/1     Running   0          55s
 
 Deploy [`go-httpbin`](https://github.com/mccutchen/go-httpbin), a tiny HTTP request/response service. Its `/headers` endpoint echoes back the request headers it receives, which lets you confirm that the Gateway injects your Twingate identity.
 
-The Service carries `resource.twingate.com/*` annotations so the operator creates the Web App resource for you, bound to the Gateway from Step 2. This avoids a separate `TwingateResource`. See the operator's [Annotating a Service](https://github.com/Twingate/kubernetes-operator/wiki/Guide-Identity-Firewall#annotating-a-service) guide for the full list of supported annotations.
+The Service carries `resource.twingate.com/*` annotations so the operator creates the Web App resource for you, bound to the Gateway from Step 2. This avoids a separate `TwingateResource`. See the operator's [Annotating a Service](https://github.com/Twingate/kubernetes-operator/wiki/Privileged-Access-Management-User-Guide#annotating-a-service) guide for the full list of supported annotations.
 
 - Create `httpbin.yaml` with the following content:
 

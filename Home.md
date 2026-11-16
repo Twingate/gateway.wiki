@@ -1,7 +1,7 @@
 
 # Twingate Gateway
 
-The Gateway is part of [Twingate Identity Firewall](https://www.twingate.com/docs/identity-firewall), which extends Zero Trust and Privileged Access Management controls to every user, resource, and agent in your organization. The Gateway is an open-source Layer 7 reverse proxy deployed within your environment that enables identity propagation and comprehensive auditing.
+The Gateway is part of [Twingate Privileged Access Management (PAM)](https://www.twingate.com/docs/identity-firewall), which extends Zero Trust controls to every user, resource, and agent in your organization. The Gateway is an open-source Layer 7 reverse proxy deployed within your environment that enables identity propagation and comprehensive auditing.
 
 The Gateway extends your existing Twingate deployment, leveraging private networking to keep infrastructure hidden from the public internet. Access policies are defined using identity, device posture, and other contextual signals, providing a flexible and extensible foundation for access control.
 
