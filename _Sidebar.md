@@ -22,6 +22,7 @@
 
 **Operations**
 - [[Monitoring]]
+- [[Audit Logs]]
 - [[Session Recordings]]
 
 **Development**
