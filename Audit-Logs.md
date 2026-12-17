@@ -53,6 +53,9 @@ In addition to this schema, each event adds protocol-specific fields in an objec
 ## Before Gateway 3.0.0
 
 > [!WARNING]
-> Update any log filter or shipper configuration that matches on `version` when you upgrade to Gateway 3.0.0.
+> Update any log filter or shipper configuration that matches on the fields below when you upgrade to Gateway 3.0.0.
 
-Gateways before 3.0.0 write audit lines in a non-standard format: `version` holds the Gateway release, such as `2.1.0`, not a schema version. For the session recording changes, see [Session Recordings](Session-Recordings#before-gateway-300).
+- Use `version` as the schema version, such as `1`, instead of the Gateway release, such as `2.1.0`.
+- Use the fields in the [audit log schema](#audit-log-schema) instead of the non-standard fields that Gateways before 3.0.0 write.
+
+For the session recording changes, see [Session Recordings](Session-Recordings#before-gateway-300).

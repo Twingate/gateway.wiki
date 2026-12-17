@@ -51,9 +51,9 @@ One Twingate connection can carry several recordings.
 > [!WARNING]
 > Update any log filter or shipper configuration that matches on the fields below when you upgrade to Gateway 3.0.0.
 
-- The logger name was in `logger` instead of `category`.
-- The last segment had `message` set to `session finished` instead of `asciicast_final` set to `true`.
-- Kubernetes recordings had `request_id` instead of `http.id`.
+- Use `category` instead of `logger`.
+- Use `asciicast_final` set to `true` instead of `message` set to `session finished` to find the last segment.
+- Use `http.id` instead of `request_id` for Kubernetes recordings.
 
 ## Setup
 
