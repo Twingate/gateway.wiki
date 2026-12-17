@@ -33,7 +33,7 @@ Every audit event has the fields below.
 | Field              | Type             | Description                                                                                                                         |
 | :----------------- | :--------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
 | `ts`               | string           | When the event happened, in UTC, as an ISO 8601 timestamp with milliseconds.                                                        |
-| `category`         | string           | `audit`, or `session_recording` for [session recordings](#session-recording-schema).                                                |
+| `category`         | string           | `audit`, or `session_recording` for [session recordings](Session-Recordings#session-recording-schema).                              |
 | `event`            | string           | The event type, prefixed with its protocol, such as `http.request`, `pg.connect`, or `ssh.connect`.                                 |
 | `version`          | string           | The schema version of the event.                                                                                                    |
 | `conn_id`          | string           | The ID of the Twingate connection that carried the event. One connection can carry many events, such as several `kubectl` requests. |
@@ -50,59 +50,9 @@ A failed event adds the `error` field and keeps its event name. For example, whe
 
 In addition to this schema, each event adds protocol-specific fields in an object named after its protocol: `http` for Kubernetes and Web App Resources, `postgresql` for PostgreSQL, and `ssh` for SSH.
 
-## Session Recording Schema
-
-The Gateway writes [[Session Recordings]] as structured JSON log lines with `category` set to `session_recording`. A recording is split into segments, and each segment is one log line. For example, the first segment of a `kubectl exec` session:
-
-```json
-{
-  "ts": "2026-11-25T08:30:00.123Z",
-  "category": "session_recording",
-  "version": "1",
-  "conn_id": "6dd246be-cfe5-4af0-8f9c-ed9ef85155bc",
-  "user": {
-    "id": "VXNlcjoxCg==",
-    "username": "alex@acme.int",
-    "groups": ["OnCall", "Engineering"]
-  },
-  "device": {
-    "id": "RGV2aWNlOjEK"
-  },
-  "resource": {
-    "id": "UmVzb3VyY2U6MQo=",
-    "type": "KUBERNETES",
-    "address": "k8s.acme.int"
-  },
-  "asciicast": "{\"version\":2,\"width\":80,\"height\":24,\"timestamp\":1795595340,\"command\":\"sh\",\"user\":\"alex@acme.int\"}\n[0.512,\"o\",\"/ # \"]",
-  "asciicast_sequence_num": 1,
-  "asciicast_final": false
-}
-```
-
-Besides the common fields in the [audit log schema](#audit-log-schema), each segment has these fields:
-
-| Field                    | Description                                                                             |
-| :----------------------- | :-------------------------------------------------------------------------------------- |
-| `asciicast`              | The segment content: the asciicast header line, followed by the events in this segment. |
-| `asciicast_sequence_num` | The segment number, starting at `1` for each recording.                                 |
-| `asciicast_final`        | `true` for the last segment of the recording, `false` otherwise.                        |
-
-Each segment also has the protocol-specific object for its resource type: `http` for Kubernetes Resources and `ssh` for SSH Resources.
-
-### Identify a recording
-
-One Twingate connection can carry several recordings.
-
-- **Kubernetes:** a recording is identified by `http.id`. Use it to correlate the recording with the audit events of the same request, which have the same `http.id`.
-- **SSH:** a recording is identified by `conn_id` and `ssh.channel.id` together. Use them to correlate the recording with the audit events of the same channel, which have the same `conn_id` and `ssh.channel.id`.
-
 ## Before Gateway 3.0.0
 
 > [!WARNING]
-> Update any log filter or shipper configuration that matches on the fields below when you upgrade to Gateway 3.0.0.
+> Update any log filter or shipper configuration that matches on `version` when you upgrade to Gateway 3.0.0.
 
-- **Audit logs:** Gateways before 3.0.0 write audit lines in a non-standard format: `version` holds the Gateway release, such as `2.1.0`, not a schema version.
-- **Session recordings:**
-  - The logger name was in `logger` instead of `category`.
-  - The last segment had `message` set to `session finished` instead of `asciicast_final` set to `true`.
-  - Kubernetes recordings had `request_id` instead of `http.id`.
+Gateways before 3.0.0 write audit lines in a non-standard format: `version` holds the Gateway release, such as `2.1.0`, not a schema version. For the session recording changes, see [Session Recordings](Session-Recordings#before-gateway-300).
