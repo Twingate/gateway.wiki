@@ -26,13 +26,7 @@ Every audit event has the fields below.
     "id": "UmVzb3VyY2U6MQo=",
     "type": "POSTGRESQL",
     "address": "orders-db.acme.int"
-  },
-  // For Kubernetes and Web Apps
-  "http": { ... },
-  // For PostgreSQL
-  "postgresql": { ... },
-  // For SSH
-  "ssh": { ... }
+  }
 }
 ```
 
@@ -81,11 +75,7 @@ The Gateway writes [[Session Recordings]] as structured JSON log lines with `cat
   },
   "asciicast": "{\"version\":2,\"width\":80,\"height\":24,\"timestamp\":1795595340,\"command\":\"sh\",\"user\":\"alex@acme.int\"}\n[0.512,\"o\",\"/ # \"]",
   "asciicast_sequence_num": 1,
-  "asciicast_final": false,
-  // For Kubernetes
-  "http": { ... },
-  // For SSH
-  "ssh": { ... }
+  "asciicast_final": false
 }
 ```
 
@@ -96,6 +86,8 @@ Besides the common fields in the [audit log schema](#audit-log-schema), each seg
 | `asciicast`              | The segment content: the asciicast header line, followed by the events in this segment. |
 | `asciicast_sequence_num` | The segment number, starting at `1` for each recording.                                 |
 | `asciicast_final`        | `true` for the last segment of the recording, `false` otherwise.                        |
+
+Each segment also has the protocol-specific object for its resource type: `http` for Kubernetes Resources and `ssh` for SSH Resources.
 
 ### Identify a recording
 
