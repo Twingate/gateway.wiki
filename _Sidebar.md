@@ -29,6 +29,6 @@
 - [[Developers]]
 
 **Migration**
-- [[0.21 to 1.0|Migration-0.21-to-1.0]]
-- [[1.0 to 2.0|Migration-1.0-to-2.0]]
 - [[2.0 to 3.0|Migration-2.0-to-3.0]]
+- [[1.0 to 2.0|Migration-1.0-to-2.0]]
+- [[0.21 to 1.0|Migration-0.21-to-1.0]]
