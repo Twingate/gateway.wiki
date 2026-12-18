@@ -14,3 +14,12 @@ Gateway 3.0 changes the format of the audit log and session recording log lines.
 ## Default key types
 
 When the key type or size is not set, the Gateway now generates ECDSA P-384 or RSA 3072 keys, and the SSH Gateway key defaults to ECDSA instead of Ed25519. If a Vault role, a Google Cloud CA pool or an upstream `sshd` restricts key types, allow these there before you upgrade, or set the key `type` and `bits` explicitly.
+
+## Helm service account
+
+The Helm chart now fails to render when the Gateway's service account resolves to `default`, so the impersonation ClusterRoleBinding never targets the namespace's shared service account. This applies when:
+
+- `serviceAccount.create` is `false` and `serviceAccount.name` is empty or `default`.
+- `serviceAccount.name` is `default`, or `fullnameOverride` generates the name `default`.
+
+Set `serviceAccount.name` to a dedicated service account, or set `serviceAccount.create` to `true`.
