@@ -16,8 +16,8 @@ The easiest way to install the Gateway for Kubernetes is using the [Twingate Kub
 ### Step 1: Prepare your Twingate network
 
 - Log in to your Twingate Admin console at `https://<network-name>.twingate.com`
-- Create a new Remote Network that represents your Kubernetes cluster:
-  + Navigate to Network tab > Remote Networks and click the "+ Remote Network" button.
+- Choose the Remote Network for your Kubernetes cluster. The operator creates the Connector and the cluster's Resource in it. You can use an existing Remote Network, such as the one for the cluster's VPC, or create a new one:
+  + To create one, navigate to Network tab > Remote Networks and click the "+ Remote Network" button.
   + Take note of the Remote Network ID from the URL: `https://<network-name>.twingate.com/networks/<remote-network-id>`.
 - Create an API key:
   + Go to Settings > API (or navigate to `https://<network-name>.twingate.com/settings/api`)
@@ -38,12 +38,11 @@ gateway:
   enabled: true  # Enable Gateway subchart
   twingate:
     network: <network-name>
-    resource:
-      # Annotate Gateway service as a Twingate resource
-      enabled: true
-      extraAnnotations:
-        resource.twingate.com/name: "My Kubernetes Cluster"
-        resource.twingate.com/alias: "my-k8s-cluster.int"
+  twingateOperator:
+    # The Twingate Resource for the cluster's Kubernetes API server
+    kubernetesResource:
+      name: "My Kubernetes Cluster"
+      alias: "my-k8s-cluster.int"
 ```
 
 - Install the Twingate Kubernetes Operator:
